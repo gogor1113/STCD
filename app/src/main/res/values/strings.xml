@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">DevVault Pro</string>
+    <string name="tagline">Brankas Kode, Live Runner &amp; Sinkronisasi Google Sheets Otomatis</string>
+    <string name="action_sign_in_google">Masuk dengan Akun Google</string>
+    <string name="action_sign_out">Keluar</string>
+    <string name="nav_vault">Vault</string>
+    <string name="nav_editor">Editor</string>
+    <string name="nav_runner">Runner</string>
+    <string name="nav_sheets">Sheets</string>
+    <string name="search_hint">Cari judul atau bahasa snippet...</string>
+    <string name="action_save_snippet">Simpan Snippet</string>
+    <string name="action_update_snippet">Perbarui Snippet</string>
+    <string name="action_run">Jalankan</string>
+    <string name="action_copy">Salin</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_export_txt">.txt</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_import_json">Impor JSON</string>
+    <string name="action_export_json">Ekspor JSON</string>
+    <string name="action_export_csv">Ekspor CSV</string>
+    <string name="action_sync_now">Sinkronkan</string>
+    <string name="action_retry">Coba Lagi</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_confirm_delete">Hapus Data</string>
+    <string name="action_load_more">Muat Lebih Banyak</string>
+    <string name="empty_vault_title">Belum ada snippet tersimpan</string>
+    <string name="empty_vault_subtitle">Buat snippet pertama Anda di tab Editor atau impor file cadangan JSON.</string>
+    <string name="action_create_first">Buat Snippet Baru</string>
+</resources>

@@ -1,0 +1,192 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLanguage(lang) {
+      return lang is string && lang in ['javascript', 'python', 'cpp', 'html', 'css'];
+    }
+
+    function isValidSnippet(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 160 &&
+             isValidLanguage(data.language) &&
+             data.code is string &&
+             data.code.size() >= 1 &&
+             data.code.size() <= 250000 &&
+             data.sizeBytes is int &&
+             data.sizeBytes >= 0 &&
+             data.sizeBytes <= 1000000 &&
+             data.sheetSynced is bool &&
+             data.syncVersion is int &&
+             data.syncVersion >= 1 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidSheetUrl(url) {
+      return url is string &&
+             url.size() <= 500 &&
+             (url.size() == 0 || url.matches('^https://.*'));
+    }
+
+    function isValidSheetConfig(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             isValidSheetUrl(data.appsScriptUrl) &&
+             data.spreadsheetId is string &&
+             data.spreadsheetId.size() <= 128 &&
+             isValidSheetUrl(data.spreadsheetUrl) &&
+             data.sheetName is string &&
+             data.sheetName.size() >= 1 &&
+             data.sheetName.size() <= 64 &&
+             data.autoSync is bool &&
+             data.lastSyncAtMillis is int &&
+             data.lastSyncAtMillis >= 0 &&
+             data.lastSyncStatus is string &&
+             data.lastSyncStatus.size() <= 200 &&
+             data.lastSyncCount is int &&
+             data.lastSyncCount >= 0 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidAuditLog(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.action is string &&
+             data.action in [
+               'LOGIN_SUCCESS',
+               'SNIPPET_CREATED',
+               'SNIPPET_UPDATED',
+               'SNIPPET_DELETED',
+               'IMPORT_JSON',
+               'EXPORT_JSON',
+               'EXPORT_CSV',
+               'SHEET_INIT',
+               'SHEET_SYNC_PUSH',
+               'SHEET_SYNC_PULL',
+               'SHEET_SYNC_ERROR'
+             ] &&
+             data.detail is string &&
+             data.detail.size() <= 300 &&
+             data.status is string &&
+             data.status in ['SUCCESS', 'WARNING', 'ERROR'] &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/snippets/{snippetId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(snippetId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(snippetId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'language', 'code',
+                         'sizeBytes', 'sheetSynced', 'syncVersion',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'language', 'code',
+                         'sizeBytes', 'sheetSynced', 'syncVersion',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSnippet(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(snippetId) &&
+                       isValidSnippet(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'language', 'code', 'sizeBytes',
+                           'sheetSynced', 'syncVersion', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'sheetSynced', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(snippetId);
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && settingId == 'sheetConfig';
+
+      allow create: if isOwner(userId) &&
+                       settingId == 'sheetConfig' &&
+                       incoming().keys().hasAll([
+                         'userId', 'appsScriptUrl', 'spreadsheetId', 'spreadsheetUrl',
+                         'sheetName', 'autoSync', 'lastSyncAtMillis', 'lastSyncStatus',
+                         'lastSyncCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'appsScriptUrl', 'spreadsheetId', 'spreadsheetUrl',
+                         'sheetName', 'autoSync', 'lastSyncAtMillis', 'lastSyncStatus',
+                         'lastSyncCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSheetConfig(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       settingId == 'sheetConfig' &&
+                       isValidSheetConfig(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'appsScriptUrl', 'spreadsheetId', 'spreadsheetUrl',
+                         'sheetName', 'autoSync', 'lastSyncAtMillis',
+                         'lastSyncStatus', 'lastSyncCount', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && settingId == 'sheetConfig';
+    }
+
+    match /users/{userId}/auditLogs/{logId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(logId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(logId) &&
+                       incoming().keys().hasAll(['userId', 'action', 'detail', 'status', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'action', 'detail', 'status', 'createdAt']) &&
+                       isValidAuditLog(incoming(), userId);
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(logId);
+    }
+  }
+}

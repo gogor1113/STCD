@@ -1,0 +1,184 @@
+{
+  "entities": {
+    "Snippet": {
+      "title": "Snippet",
+      "description": "Code snippet stored per authenticated user with metadata for Google Sheets sync.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching request.auth.uid."
+        },
+        "title": {
+          "type": "string",
+          "description": "Snippet title (1..160 characters)."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["javascript", "python", "cpp", "html", "css"],
+          "description": "Programming language identifier."
+        },
+        "code": {
+          "type": "string",
+          "description": "Source code body (1..250000 characters)."
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "UTF-8 byte size of code."
+        },
+        "sheetSynced": {
+          "type": "boolean",
+          "description": "Whether latest revision has been synced to Google Sheets."
+        },
+        "syncVersion": {
+          "type": "integer",
+          "description": "Monotonic snippet revision number starting at 1."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "language",
+        "code",
+        "sizeBytes",
+        "sheetSynced",
+        "syncVersion",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SheetConfig": {
+      "title": "SheetConfig",
+      "description": "Per-user Google Sheets Apps Script backend configuration synced across devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "appsScriptUrl": {
+          "type": "string",
+          "description": "HTTPS Google Apps Script Web App URL."
+        },
+        "spreadsheetId": {
+          "type": "string",
+          "description": "Connected Google Spreadsheet ID."
+        },
+        "spreadsheetUrl": {
+          "type": "string",
+          "description": "Connected Google Spreadsheet URL."
+        },
+        "sheetName": {
+          "type": "string",
+          "description": "Target sheet tab name."
+        },
+        "autoSync": {
+          "type": "boolean",
+          "description": "Whether mutations automatically sync to Google Sheets."
+        },
+        "lastSyncAtMillis": {
+          "type": "integer",
+          "description": "Epoch millis of last completed sheet sync."
+        },
+        "lastSyncStatus": {
+          "type": "string",
+          "description": "Latest human-readable sync status message."
+        },
+        "lastSyncCount": {
+          "type": "integer",
+          "description": "Number of rows processed during last sync."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "appsScriptUrl",
+        "spreadsheetId",
+        "spreadsheetUrl",
+        "sheetName",
+        "autoSync",
+        "lastSyncAtMillis",
+        "lastSyncStatus",
+        "lastSyncCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Non-sensitive user activity and sync audit trail.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "LOGIN_SUCCESS",
+            "SNIPPET_CREATED",
+            "SNIPPET_UPDATED",
+            "SNIPPET_DELETED",
+            "IMPORT_JSON",
+            "EXPORT_JSON",
+            "EXPORT_CSV",
+            "SHEET_INIT",
+            "SHEET_SYNC_PUSH",
+            "SHEET_SYNC_PULL",
+            "SHEET_SYNC_ERROR"
+          ],
+          "description": "Event action code."
+        },
+        "detail": {
+          "type": "string",
+          "description": "Short sanitized description (no tokens/secrets)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["SUCCESS", "WARNING", "ERROR"],
+          "description": "Outcome severity."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Event timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "action", "detail", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/snippets/{snippetId}": {
+      "schema": { "$ref": "#/entities/Snippet" },
+      "description": "User-isolated code snippets synced with Google Sheets."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SheetConfig" },
+      "description": "Per-user Google Sheets Web App configuration (document id: sheetConfig)."
+    },
+    "/users/{userId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only non-sensitive activity and sync logs per user."
+    }
+  }
+}

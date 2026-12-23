@@ -1,0 +1,6 @@
+{
+  "name": "DevVault Pro",
+  "description": "Code snippet vault and runner with Google Sign-In, cloud sync, and automated Google Sheets database integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
