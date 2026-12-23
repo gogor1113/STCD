@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="description" content="STDC — Vault kode ringan dengan wajib login Google, sinkronisasi permanen Drive/Sheets/GitHub, sandbox runner, dan Master DB Admin." />
+  <meta name="theme-color" content="#0b1121" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1121'/%3E%3Crect x='3' y='3' width='58' height='58' rx='14' fill='none' stroke='%2360cfff' stroke-width='3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='26' fill='%2360cfff'%3EST%3C/text%3E%3C/svg%3E" />
   <title>STDC · Sharded Sync &amp; Admin DB (Google, Drive, Sheets, GitHub v1.5.0)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1026,7 +1029,7 @@
   </section>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" async></script>
 <script>
 (() => {
   'use strict';
@@ -1708,6 +1711,13 @@ function doPost(e){
     authUser = null;
     db = [];
     driveFiles = [];
+    expandedIds.clear();
+    adminState = { users: [], offset: 0, totalUsers: 0, matchedUsers: 0, totalSnippets: 0, totalBytes: 0, masterUrl: '' };
+    if ($('adminInspectCard')) $('adminInspectCard').style.display = 'none';
+    if ($('adminUsersBody')) $('adminUsersBody').innerHTML = '';
+    if ($('tabBtnAdmin')) $('tabBtnAdmin').style.display = 'none';
+    if ($('mainTabsNav') && $('mainTabsNav').classList) $('mainTabsNav').classList.remove('has-admin');
+    switchTab('vault');
     localStorage.removeItem(PROFILE_KEY);
     resetGateChecklist();
     setGateStatus('Anda telah keluar. Login kembali dengan Google untuk membuka database.');
