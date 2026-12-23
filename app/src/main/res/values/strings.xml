@@ -1,12 +1,12 @@
 <resources>
-    <string name="app_name">DevVault Pro</string>
-    <string name="tagline">Brankas Kode, Live Runner &amp; Sinkronisasi Google Sheets Otomatis</string>
+    <string name="app_name">STDC</string>
+    <string name="tagline">Login Google, Muat Otomatis Drive &amp; Spreadsheet, Terisolasi Per Akun</string>
     <string name="action_sign_in_google">Masuk dengan Akun Google</string>
     <string name="action_sign_out">Keluar</string>
     <string name="nav_vault">Vault</string>
     <string name="nav_editor">Editor</string>
     <string name="nav_runner">Runner</string>
-    <string name="nav_sheets">Sheets</string>
+    <string name="nav_sheets">Drive &amp; Sheets</string>
     <string name="search_hint">Cari judul atau bahasa snippet...</string>
     <string name="action_save_snippet">Simpan Snippet</string>
     <string name="action_update_snippet">Perbarui Snippet</string>

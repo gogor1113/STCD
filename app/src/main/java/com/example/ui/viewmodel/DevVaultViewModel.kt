@@ -7,12 +7,15 @@ import com.example.data.firebase.DevVaultRepository
 import com.example.data.firebase.friendlyFirestoreMessage
 import com.example.data.model.AppDestination
 import com.example.data.model.AuditLogItem
+import com.example.data.model.DriveFileItem
 import com.example.data.model.RunResult
 import com.example.data.model.SheetConfig
 import com.example.data.model.SnippetItem
 import com.example.data.model.SnippetLanguage
 import com.example.data.model.SyncFeedback
 import com.example.data.model.UiState
+import com.example.data.sheets.GoogleWorkspaceClient
+import com.example.data.sheets.SheetRemoteSnippet
 import com.example.data.sheets.SheetsSyncClient
 import com.example.utils.CodeUtils
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -22,6 +25,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -39,7 +43,9 @@ data class EditorState(
 class DevVaultViewModel(
     private val repository: DevVaultRepository,
     private val sheetsClient: SheetsSyncClient,
+    private val workspaceClient: GoogleWorkspaceClient,
     private val currentUserId: String,
+    private val currentUserEmail: String? = null,
     private val currentIdTokenProvider: () -> String? = { null },
 ) : ViewModel() {
 
@@ -113,7 +119,20 @@ class DevVaultViewModel(
     private val _snackbarMessage = MutableStateFlow<String?>(null)
     val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
 
+    private val _driveFilesState = MutableStateFlow<UiState<List<DriveFileItem>>>(UiState.Success(emptyList()))
+    val driveFilesState: StateFlow<UiState<List<DriveFileItem>>> = _driveFilesState.asStateFlow()
+
+    private val _workspaceAuthorized = MutableStateFlow(false)
+    val workspaceAuthorized: StateFlow<Boolean> = _workspaceAuthorized.asStateFlow()
+
+    private val _workspaceStatus = MutableStateFlow("Menunggu izin Google Drive & Sheets")
+    val workspaceStatus: StateFlow<String> = _workspaceStatus.asStateFlow()
+
+    @Volatile
+    private var inMemoryWorkspaceToken: String? = null
+
     private var loginLogged = false
+    private var initialWorkspaceSynced = false
 
     init {
         logLoginOnce()
@@ -126,10 +145,317 @@ class DevVaultViewModel(
             repository.appendAuditLog(
                 userId = currentUserId,
                 action = "LOGIN_SUCCESS",
-                detail = "Masuk akun Google & memuat brankas otomatis",
+                detail = "Masuk akun Google (${currentUserEmail ?: currentUserId.take(8)}) & memuat vault otomatis",
                 status = "SUCCESS",
             )
         }
+    }
+
+    fun onWorkspaceAccessTokenGranted(token: String) {
+        inMemoryWorkspaceToken = token
+        _workspaceAuthorized.value = true
+        _workspaceStatus.value = "Google Drive & Sheets terhubung"
+        if (!initialWorkspaceSynced) {
+            initialWorkspaceSynced = true
+            autoLoadWorkspaceData()
+        }
+    }
+
+    fun onWorkspaceAuthorizationMissing(reason: String) {
+        _workspaceStatus.value = reason
+    }
+
+    fun clearWorkspaceToken() {
+        inMemoryWorkspaceToken = null
+        _workspaceAuthorized.value = false
+    }
+
+    fun autoLoadWorkspaceData() {
+        val token = inMemoryWorkspaceToken
+        if (token.isNullOrBlank()) {
+            val config = sheetConfigState.value
+            if (config.isConfigured) {
+                pullFromGoogleSheet()
+            } else {
+                _workspaceStatus.value = "Ketuk Hubungkan Drive & Sheets untuk memuat data otomatis."
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            _driveFilesState.value = UiState.Loading
+            _syncFeedback.value = SyncFeedback(isSyncing = true, message = "Memuat Google Drive & mencari Spreadsheet...")
+            _workspaceStatus.value = "Memindai file Google Drive akun ini..."
+
+            val driveResult = workspaceClient.listDriveFiles(token)
+            driveResult.onSuccess { files ->
+                _driveFilesState.value = UiState.Success(files)
+                val currentConfig = repository.observeSheetConfig(currentUserId).firstOrNull()
+                    ?: sheetConfigState.value
+
+                val matchedSpreadsheetId = currentConfig.spreadsheetId.takeIf { id ->
+                    id.isNotBlank() && files.any { it.id == id }
+                } ?: workspaceClient.findBestStdcSpreadsheet(files)?.id.orEmpty()
+
+                if (matchedSpreadsheetId.isNotBlank()) {
+                    _syncFeedback.value = SyncFeedback(isSyncing = true, message = "Spreadsheet ditemukan, memuat data otomatis...")
+                    connectAndPullSpreadsheetInternal(token, matchedSpreadsheetId, currentConfig.sheetName, currentConfig)
+                } else {
+                    val sheetCount = files.count { it.isSpreadsheet }
+                    _workspaceStatus.value = if (sheetCount > 0) {
+                        "$sheetCount Spreadsheet ditemukan di Drive. Pilih salah satu atau buat Spreadsheet STDC baru."
+                    } else {
+                        "Belum ada Spreadsheet STDC. Ketuk 'Buat Spreadsheet Otomatis' untuk membuatnya."
+                    }
+                    _syncFeedback.value = SyncFeedback(
+                        isSyncing = false,
+                        message = "Drive dimuat (${files.size} file). Siap buat atau hubungkan Spreadsheet.",
+                    )
+                }
+            }.onFailure { err ->
+                val msg = err.localizedMessage ?: "Gagal memuat Google Drive."
+                if (msg.contains("kedaluwarsa", ignoreCase = true)) {
+                    clearWorkspaceToken()
+                }
+                _driveFilesState.value = UiState.Error(msg)
+                _workspaceStatus.value = msg
+                _syncFeedback.value = SyncFeedback(isSyncing = false, message = msg, isError = true)
+            }
+        }
+    }
+
+    fun createAndConnectSpreadsheet(customTitle: String = "") {
+        val token = inMemoryWorkspaceToken
+        if (token.isNullOrBlank()) {
+            val config = sheetConfigState.value
+            if (config.isConfigured) {
+                viewModelScope.launch {
+                    val title = customTitle.ifBlank {
+                        val acct = currentUserEmail?.substringBefore('@') ?: currentUserId.take(8)
+                        "${GoogleWorkspaceClient.DEFAULT_SPREADSHEET_TITLE} - $acct"
+                    }
+                    _syncFeedback.value = SyncFeedback(isSyncing = true, message = "Membuat Spreadsheet baru via Apps Script...")
+                    sheetsClient.createSpreadsheet(config, currentUserId, currentIdTokenProvider(), title)
+                        .onSuccess { response ->
+                            saveConnectedConfigAndNotify(config, response.spreadsheetId, response.spreadsheetUrl, response.sheetName, response.rowCount, response.message)
+                            if (response.driveFiles.isNotEmpty()) {
+                                _driveFilesState.value = UiState.Success(response.driveFiles)
+                            }
+                        }
+                        .onFailure { err ->
+                            val msg = err.localizedMessage ?: "Gagal membuat Spreadsheet baru."
+                            _syncFeedback.value = SyncFeedback(isSyncing = false, message = msg, isError = true)
+                            notifyMessage(msg)
+                        }
+                }
+            } else {
+                notifyMessage("Hubungkan izin Google Drive & Sheets terlebih dahulu.")
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            val currentConfig = sheetConfigState.value
+            val acctLabel = currentUserEmail?.substringBefore('@') ?: currentUserId.take(8)
+            val title = customTitle.trim().ifBlank {
+                "${GoogleWorkspaceClient.DEFAULT_SPREADSHEET_TITLE} - $acctLabel"
+            }
+            _syncFeedback.value = SyncFeedback(isSyncing = true, message = "Membuat '$title' di Google Drive...")
+            workspaceClient.createSpreadsheet(token, title, currentConfig.sheetName)
+                .onSuccess { created ->
+                    val items = (snippetsState.value as? UiState.Success)?.data.orEmpty()
+                    var pushed = 0
+                    if (items.isNotEmpty()) {
+                        pushed = workspaceClient.pushAllSnippetsToSpreadsheet(
+                            token, created.spreadsheetId, created.sheetName, currentUserId, items
+                        ).getOrNull()?.totalUserRows ?: 0
+                        workspaceClient.upsertDriveBackupJson(token, currentUserId, items)
+                        items.forEach { if (!it.sheetSynced) repository.markSnippetSynced(currentUserId, it.id, true) }
+                    }
+                    saveConnectedConfigAndNotify(
+                        baseConfig = currentConfig,
+                        spreadsheetId = created.spreadsheetId,
+                        spreadsheetUrl = created.spreadsheetUrl,
+                        sheetName = created.sheetName,
+                        rowCount = pushed,
+                        statusMsg = "Spreadsheet '${title}' dibuat & backup Drive permanen aktif ($pushed baris)",
+                    )
+                    // Refresh Drive list so the newly created spreadsheet shows up immediately
+                    workspaceClient.listDriveFiles(token).onSuccess { _driveFilesState.value = UiState.Success(it) }
+                }
+                .onFailure { err ->
+                    val msg = err.localizedMessage ?: "Gagal membuat Spreadsheet di Google Drive."
+                    repository.appendAuditLog(currentUserId, "SHEET_SYNC_ERROR", msg, "ERROR")
+                    _syncFeedback.value = SyncFeedback(isSyncing = false, message = msg, isError = true)
+                    notifyMessage(msg)
+                }
+        }
+    }
+
+    fun connectDriveSpreadsheet(file: DriveFileItem) {
+        val token = inMemoryWorkspaceToken
+        if (token.isNullOrBlank()) {
+            notifyMessage("Hubungkan izin Google Drive & Sheets terlebih dahulu.")
+            return
+        }
+        viewModelScope.launch {
+            _syncFeedback.value = SyncFeedback(isSyncing = true, message = "Menghubungkan '${file.name}'...")
+            connectAndPullSpreadsheetInternal(token, file.id, sheetConfigState.value.sheetName, sheetConfigState.value)
+        }
+    }
+
+    fun importDriveFile(file: DriveFileItem) {
+        val token = inMemoryWorkspaceToken
+        if (token.isNullOrBlank()) {
+            notifyMessage("Hubungkan izin Google Drive & Sheets terlebih dahulu.")
+            return
+        }
+        viewModelScope.launch {
+            _syncFeedback.value = SyncFeedback(isSyncing = true, message = "Memuat '${file.name}' dari Google Drive...")
+            workspaceClient.downloadDriveFileAsSnippet(token, file)
+                .onSuccess { imported ->
+                    val count = mergeRemoteSnippets(imported, markSynced = false)
+                    repository.appendAuditLog(currentUserId, "IMPORT_JSON", "Muat $count item dari Drive '${file.name}'", "SUCCESS")
+                    _syncFeedback.value = SyncFeedback(isSyncing = false, message = "$count item dimuat dari '${file.name}'.")
+                    notifyMessage("Berhasil memuat $count data dari Google Drive.")
+                }
+                .onFailure { err ->
+                    val msg = err.localizedMessage ?: "Gagal memuat file Drive."
+                    repository.appendAuditLog(currentUserId, "SHEET_SYNC_ERROR", msg, "ERROR")
+                    _syncFeedback.value = SyncFeedback(isSyncing = false, message = msg, isError = true)
+                    notifyMessage(msg)
+                }
+        }
+    }
+
+    private suspend fun connectAndPullSpreadsheetInternal(
+        token: String,
+        spreadsheetId: String,
+        sheetName: String,
+        baseConfig: SheetConfig,
+    ) {
+        workspaceClient.pullSnippetsFromSpreadsheet(
+            accessToken = token,
+            spreadsheetId = spreadsheetId,
+            preferredSheetName = sheetName,
+            activeUserId = currentUserId,
+            activeUserEmail = currentUserEmail,
+        ).onSuccess { result ->
+            // Merge both Sheet rows and permanent Drive JSON backup (preserves >49k-char snippets)
+            val driveBackup = workspaceClient.pullDriveBackupJson(token, currentUserId).getOrDefault(emptyList())
+            val combinedRemote = combineRemoteSnippets(result.snippets, driveBackup)
+            val updatedCount = mergeRemoteSnippets(combinedRemote, markSynced = true)
+
+            // Non-destructive push back so local-only items also persist permanently to Sheet & Drive
+            val localAfterMerge = repository.observeSnippets(currentUserId).firstOrNull()
+                ?: (snippetsState.value as? UiState.Success)?.data.orEmpty()
+            var finalRowCount = result.rowCount
+            if (baseConfig.autoSync && localAfterMerge.isNotEmpty()) {
+                val pushRes = workspaceClient.pushAllSnippetsToSpreadsheet(
+                    token, result.spreadsheetId, result.sheetName, currentUserId, localAfterMerge
+                ).getOrNull()
+                if (pushRes != null) {
+                    finalRowCount = pushRes.totalUserRows
+                }
+                workspaceClient.upsertDriveBackupJson(token, currentUserId, localAfterMerge)
+                localAfterMerge.forEach { if (!it.sheetSynced) repository.markSnippetSynced(currentUserId, it.id, true) }
+            }
+
+            saveConnectedConfigAndNotify(
+                baseConfig = baseConfig,
+                spreadsheetId = result.spreadsheetId,
+                spreadsheetUrl = result.spreadsheetUrl,
+                sheetName = result.sheetName,
+                rowCount = finalRowCount,
+                statusMsg = "Sinkron permanen aktif ($finalRowCount baris, $updatedCount diperbarui)",
+            )
+            _workspaceStatus.value = "Sinkron permanen: ${result.sheetName} ($finalRowCount baris + backup Drive)"
+        }.onFailure { err ->
+            val msg = err.localizedMessage ?: "Gagal memuat data Spreadsheet."
+            repository.appendAuditLog(currentUserId, "SHEET_SYNC_ERROR", msg, "ERROR")
+            _syncFeedback.value = SyncFeedback(isSyncing = false, message = msg, isError = true)
+            notifyMessage(msg)
+        }
+    }
+
+    private fun combineRemoteSnippets(
+        sheetItems: List<SheetRemoteSnippet>,
+        driveBackupItems: List<SheetRemoteSnippet>,
+    ): List<SheetRemoteSnippet> {
+        val map = LinkedHashMap<String, SheetRemoteSnippet>()
+        sheetItems.forEach { map[it.id] = it }
+        driveBackupItems.forEach { drv ->
+            val existing = map[drv.id]
+            if (existing == null ||
+                drv.syncVersion > existing.syncVersion ||
+                (drv.syncVersion == existing.syncVersion && drv.code.length > existing.code.length)
+            ) {
+                map[drv.id] = drv
+            }
+        }
+        return map.values.toList()
+    }
+
+    private suspend fun mergeRemoteSnippets(
+        remotes: List<SheetRemoteSnippet>,
+        markSynced: Boolean,
+    ): Int {
+        val existingMap = (snippetsState.value as? UiState.Success)?.data
+            ?.associateBy { it.id }
+            .orEmpty()
+        var count = 0
+        remotes.forEach { remote ->
+            val local = existingMap[remote.id]
+            if (local == null) {
+                val created = repository.createSnippet(
+                    userId = currentUserId,
+                    title = remote.title,
+                    language = remote.language,
+                    code = remote.code,
+                    forcedId = remote.id,
+                    sheetSynced = markSynced,
+                )
+                if (created.isSuccess) count++
+            } else if (remote.syncVersion > local.syncVersion) {
+                val updated = repository.updateSnippet(
+                    userId = currentUserId,
+                    snippetId = local.id,
+                    title = remote.title,
+                    language = remote.language,
+                    code = remote.code,
+                    nextVersion = remote.syncVersion,
+                    sheetSynced = markSynced,
+                )
+                if (updated.isSuccess) count++
+            }
+        }
+        return count
+    }
+
+    private suspend fun saveConnectedConfigAndNotify(
+        baseConfig: SheetConfig,
+        spreadsheetId: String,
+        spreadsheetUrl: String,
+        sheetName: String,
+        rowCount: Int,
+        statusMsg: String,
+    ) {
+        val now = System.currentTimeMillis()
+        repository.saveSheetConfig(
+            currentUserId,
+            baseConfig.copy(
+                userId = currentUserId,
+                spreadsheetId = spreadsheetId.ifBlank { baseConfig.spreadsheetId },
+                spreadsheetUrl = spreadsheetUrl.ifBlank { baseConfig.spreadsheetUrl },
+                sheetName = sheetName.ifBlank { baseConfig.sheetName },
+                lastSyncAtMillis = now,
+                lastSyncStatus = statusMsg.take(200),
+                lastSyncCount = rowCount.toLong().coerceAtLeast(0L),
+            ),
+        )
+        repository.appendAuditLog(currentUserId, "SHEET_INIT", statusMsg.take(280), "SUCCESS")
+        _syncFeedback.value = SyncFeedback(isSyncing = false, message = statusMsg)
+        notifyMessage(statusMsg)
     }
 
     fun navigateTo(destination: AppDestination) {
@@ -266,7 +592,8 @@ class DevVaultViewModel(
                     else "Snippet tersimpan di Cloud Vault."
                 )
 
-                if (config.isConfigured && config.autoSync) {
+                val token = inMemoryWorkspaceToken
+                if (config.autoSync && (!token.isNullOrBlank() && config.hasSpreadsheetLinked || config.isConfigured)) {
                     val tempItem = SnippetItem(
                         id = savedId,
                         userId = currentUserId,
@@ -286,6 +613,37 @@ class DevVaultViewModel(
     }
 
     private suspend fun autoUpsertToSheet(config: SheetConfig, snippet: SnippetItem) {
+        val token = inMemoryWorkspaceToken
+        if (!token.isNullOrBlank() && config.spreadsheetId.isNotBlank()) {
+            _syncFeedback.value = SyncFeedback(isSyncing = true, message = "Auto-sync permanen ke Sheet & Drive...")
+            val currentItems = (snippetsState.value as? UiState.Success)?.data.orEmpty()
+                .filter { it.id != snippet.id } + snippet
+            workspaceClient.pushAllSnippetsToSpreadsheet(
+                token, config.spreadsheetId, config.sheetName, currentUserId, currentItems
+            ).onSuccess { pushResult ->
+                // Pull any newer remote rows discovered during merge without losing local edits
+                mergeRemoteSnippets(pushResult.mergedSnippets, markSynced = true)
+                val fullItems = (repository.observeSnippets(currentUserId).firstOrNull() ?: currentItems)
+                    .filter { it.id != snippet.id } + snippet
+                workspaceClient.upsertDriveBackupJson(token, currentUserId, fullItems)
+                repository.markSnippetSynced(currentUserId, snippet.id, true)
+                repository.saveSheetConfig(
+                    currentUserId,
+                    config.copy(
+                        lastSyncAtMillis = System.currentTimeMillis(),
+                        lastSyncStatus = "Auto-sync permanen: ${snippet.title}",
+                        lastSyncCount = pushResult.totalUserRows.toLong(),
+                    ),
+                )
+                _syncFeedback.value = SyncFeedback(isSyncing = false, message = "Tersinkron permanen ke Sheet & Drive.")
+            }.onFailure { err ->
+                val msg = err.localizedMessage ?: "Gagal auto-sync Google Sheets."
+                repository.appendAuditLog(currentUserId, "SHEET_SYNC_ERROR", msg, "ERROR")
+                _syncFeedback.value = SyncFeedback(isSyncing = false, message = msg, isError = true)
+            }
+            return
+        }
+        if (!config.isConfigured) return
         _syncFeedback.value = SyncFeedback(isSyncing = true, message = "Menyinkronkan ke Google Sheets...")
         val res = sheetsClient.upsertSnippet(config, currentUserId, currentIdTokenProvider(), snippet)
         res.onSuccess { response ->
@@ -316,12 +674,31 @@ class DevVaultViewModel(
                     repository.appendAuditLog(
                         currentUserId,
                         "SNIPPET_DELETED",
-                        "Dihapus: ${snippet.title}",
+                        "Hapus manual: ${snippet.title}",
                         "WARNING",
                     )
-                    notifyMessage("Snippet '${snippet.title}' dihapus.")
+                    notifyMessage("Snippet '${snippet.title}' dihapus manual.")
                     val config = sheetConfigState.value
-                    if (config.isConfigured && config.autoSync) {
+                    val token = inMemoryWorkspaceToken
+                    if (!token.isNullOrBlank() && config.spreadsheetId.isNotBlank()) {
+                        workspaceClient.deleteSnippetFromSpreadsheet(
+                            accessToken = token,
+                            spreadsheetId = config.spreadsheetId,
+                            preferredSheetName = config.sheetName,
+                            userId = currentUserId,
+                            snippetId = snippet.id,
+                        ).onFailure { err ->
+                            repository.appendAuditLog(
+                                currentUserId,
+                                "SHEET_SYNC_ERROR",
+                                err.localizedMessage ?: "Gagal menghapus baris di Sheet",
+                                "ERROR",
+                            )
+                        }
+                        val remaining = (snippetsState.value as? UiState.Success)?.data.orEmpty()
+                            .filter { it.id != snippet.id }
+                        workspaceClient.upsertDriveBackupJson(token, currentUserId, remaining)
+                    } else if (config.isConfigured && config.autoSync) {
                         sheetsClient.deleteSnippet(
                             config,
                             currentUserId,
@@ -414,11 +791,57 @@ class DevVaultViewModel(
 
     fun pushAllToGoogleSheet() {
         val config = sheetConfigState.value
-        if (!config.isConfigured) {
-            notifyMessage("Hubungkan URL Web App Google Apps Script terlebih dahulu.")
+        val token = inMemoryWorkspaceToken
+        val items = (snippetsState.value as? UiState.Success)?.data.orEmpty()
+
+        if (!token.isNullOrBlank() && config.spreadsheetId.isNotBlank()) {
+            viewModelScope.launch {
+                _syncFeedback.value = SyncFeedback(isSyncing = true, message = "Sinkronisasi permanen ${items.size} snippet ke Sheet & Drive...")
+                val driveBackup = workspaceClient.pullDriveBackupJson(token, currentUserId).getOrDefault(emptyList())
+                if (driveBackup.isNotEmpty()) {
+                    mergeRemoteSnippets(driveBackup, markSynced = true)
+                }
+                val latestLocal = repository.observeSnippets(currentUserId).firstOrNull() ?: items
+                workspaceClient.pushAllSnippetsToSpreadsheet(
+                    token, config.spreadsheetId, config.sheetName, currentUserId, latestLocal
+                ).onSuccess { mergeResult ->
+                    val pulledBack = mergeRemoteSnippets(mergeResult.mergedSnippets, markSynced = true)
+                    val finalItems = repository.observeSnippets(currentUserId).firstOrNull() ?: latestLocal
+                    workspaceClient.upsertDriveBackupJson(token, currentUserId, finalItems)
+                    finalItems.forEach { if (!it.sheetSynced) repository.markSnippetSynced(currentUserId, it.id, true) }
+                    repository.saveSheetConfig(
+                        currentUserId,
+                        config.copy(
+                            lastSyncAtMillis = System.currentTimeMillis(),
+                            lastSyncStatus = "Sync permanen (${mergeResult.totalUserRows} baris, $pulledBack ditarik)",
+                            lastSyncCount = mergeResult.totalUserRows.toLong(),
+                        ),
+                    )
+                    repository.appendAuditLog(
+                        currentUserId,
+                        "SHEET_SYNC_PUSH",
+                        "Merge permanen ${mergeResult.pushedCount} item (total ${mergeResult.totalUserRows} + Drive backup)",
+                        "SUCCESS",
+                    )
+                    _syncFeedback.value = SyncFeedback(
+                        isSyncing = false,
+                        message = "Sync permanen selesai (${mergeResult.totalUserRows} baris di Sheet & Drive).",
+                    )
+                    notifyMessage("Data permanen tersinkron (${mergeResult.totalUserRows} baris).")
+                }.onFailure { err ->
+                    val msg = err.localizedMessage ?: "Gagal sinkronisasi Google Sheets."
+                    repository.appendAuditLog(currentUserId, "SHEET_SYNC_ERROR", msg, "ERROR")
+                    _syncFeedback.value = SyncFeedback(isSyncing = false, message = msg, isError = true)
+                    notifyMessage(msg)
+                }
+            }
             return
         }
-        val items = (snippetsState.value as? UiState.Success)?.data.orEmpty()
+
+        if (!config.isConfigured) {
+            notifyMessage("Hubungkan Google Drive & Sheets atau buat Spreadsheet terlebih dahulu.")
+            return
+        }
         viewModelScope.launch {
             _syncFeedback.value = SyncFeedback(isSyncing = true, message = "Mengirim ${items.size} snippet ke Sheets...")
             sheetsClient.bulkSyncPush(config, currentUserId, currentIdTokenProvider(), items)
@@ -463,43 +886,23 @@ class DevVaultViewModel(
 
     fun pullFromGoogleSheet() {
         val config = sheetConfigState.value
+        val token = inMemoryWorkspaceToken
+        if (!token.isNullOrBlank() && config.spreadsheetId.isNotBlank()) {
+            viewModelScope.launch {
+                _syncFeedback.value = SyncFeedback(isSyncing = true, message = "Memuat data dari Google Sheets...")
+                connectAndPullSpreadsheetInternal(token, config.spreadsheetId, config.sheetName, config)
+            }
+            return
+        }
         if (!config.isConfigured) {
-            notifyMessage("Hubungkan URL Web App Google Apps Script terlebih dahulu.")
+            notifyMessage("Hubungkan Google Drive & Sheets atau URL Web App terlebih dahulu.")
             return
         }
         viewModelScope.launch {
             _syncFeedback.value = SyncFeedback(isSyncing = true, message = "Memuat data dari Google Sheets...")
             sheetsClient.pullSnippets(config, currentUserId, currentIdTokenProvider())
                 .onSuccess { response ->
-                    val existingMap = (snippetsState.value as? UiState.Success)?.data
-                        ?.associateBy { it.id }
-                        .orEmpty()
-                    var importedCount = 0
-                    response.snippets.forEach { remote ->
-                        val local = existingMap[remote.id]
-                        if (local == null) {
-                            val created = repository.createSnippet(
-                                userId = currentUserId,
-                                title = remote.title,
-                                language = remote.language,
-                                code = remote.code,
-                                forcedId = remote.id,
-                                sheetSynced = true,
-                            )
-                            if (created.isSuccess) importedCount++
-                        } else if (remote.syncVersion > local.syncVersion) {
-                            val updated = repository.updateSnippet(
-                                userId = currentUserId,
-                                snippetId = local.id,
-                                title = remote.title,
-                                language = remote.language,
-                                code = remote.code,
-                                nextVersion = remote.syncVersion,
-                                sheetSynced = true,
-                            )
-                            if (updated.isSuccess) importedCount++
-                        }
-                    }
+                    val importedCount = mergeRemoteSnippets(response.snippets, markSynced = true)
                     val now = System.currentTimeMillis()
                     repository.saveSheetConfig(
                         currentUserId,
@@ -581,7 +984,7 @@ class DevVaultViewModel(
     }
 
     private companion object {
-        const val TAG = "DevVaultVM"
+        const val TAG = "STDC_VM"
         const val STOP_TIMEOUT_MILLIS = 5000L
         const val PAGE_SIZE = 25
     }

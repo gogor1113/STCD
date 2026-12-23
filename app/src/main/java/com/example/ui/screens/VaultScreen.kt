@@ -146,8 +146,8 @@ fun VaultScreen(
                     KpiStatCard(
                         label = "Sync Sheets",
                         value = "$syncedCount/${allSnippets.size}",
-                        accent = if (sheetConfig.isConfigured) VaultSuccess else VaultWarning,
-                        subtitle = if (sheetConfig.isConfigured) "Terhubung" else "Belum diatur",
+                        accent = if (sheetConfig.hasSpreadsheetLinked || sheetConfig.isConfigured) VaultSuccess else VaultWarning,
+                        subtitle = if (sheetConfig.hasSpreadsheetLinked || sheetConfig.isConfigured) "Terhubung" else "Belum diatur",
                         modifier = Modifier.weight(1f),
                     )
                     KpiStatCard(
@@ -202,7 +202,7 @@ fun VaultScreen(
                     }
                     OutlinedButton(
                         onClick = {
-                            if (sheetConfig.isConfigured) onPushSync() else onOpenSheetsTab()
+                            if (sheetConfig.hasSpreadsheetLinked || sheetConfig.isConfigured) onPushSync() else onOpenSheetsTab()
                         },
                         enabled = !syncFeedback.isSyncing,
                         shape = RoundedCornerShape(28.dp),
@@ -218,8 +218,8 @@ fun VaultScreen(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = if (syncFeedback.isSyncing) "Menyinkronkan..."
-                            else if (sheetConfig.isConfigured) "Sync Sheets"
-                            else "Atur Sheets",
+                            else if (sheetConfig.hasSpreadsheetLinked || sheetConfig.isConfigured) "Sync Sheets"
+                            else "Drive & Sheets",
                             color = VaultSecondary,
                         )
                     }
@@ -383,7 +383,7 @@ fun VaultScreen(
                                     )
                                     Text(
                                         text = if (allSnippets.isEmpty()) {
-                                            "Buat snippet pertama di Editor atau impor file JSON DevVault lama Anda."
+                                            "Buat snippet pertama di Editor, muat otomatis dari Google Drive/Sheets, atau impor file JSON."
                                         } else {
                                             "Ubah kata kunci pencarian atau pilih filter bahasa lain."
                                         },

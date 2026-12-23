@@ -1,4 +1,4 @@
-name: Deploy DevVault Pro to GitHub Pages
+name: Deploy STDC to GitHub Pages
 
 on:
   push:

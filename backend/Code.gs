@@ -1,5 +1,5 @@
 /**
- * DevVault Pro · Full Auto Google Sheets Backend (v1.1.0)
+ * STDC · Full Auto Google Drive & Google Sheets Backend (v1.4.0)
  * Deployment:
  *   1. Buka https://script.google.com -> Project Baru -> tempel seluruh kode ini.
  *   2. (Opsional disarankan) Project Settings -> Script Properties -> tambah:
@@ -7,13 +7,15 @@
  *   3. Klik Deploy -> New deployment -> Type: Web app
  *      - Execute as: Me
  *      - Who has access: Anyone (atau Anyone with Google Account)
- *   4. Salin URL Web App (https://script.google.com/macros/s/.../exec) ke DevVault Pro -> Sheet Sync.
+ *   4. Salin URL Web App (https://script.google.com/macros/s/.../exec) ke STDC -> Drive & Sheets.
  */
 
-const APP_VERSION = 'v1.1.0';
-const DEFAULT_SHEET_NAME = 'DevVault_Snippets';
+const APP_VERSION = 'v1.4.0';
+const DEFAULT_SHEET_NAME = 'STDC_Snippets';
+const LEGACY_SHEET_NAME = 'DevVault_Snippets';
 const LOG_SHEET_NAME = 'Sync_Logs';
-const SPREADSHEET_TITLE = 'DevVault Pro Database';
+const SPREADSHEET_TITLE = 'STDC Database';
+const LEGACY_SPREADSHEET_TITLE = 'DevVault Pro Database';
 const LOCK_TIMEOUT_MS = 15000;
 
 const HEADERS = [
@@ -37,27 +39,129 @@ function jsonResponse(payload) {
   );
 }
 
-function getOrCreateSpreadsheet(preferredId) {
-  const props = PropertiesService.getScriptProperties();
-  const storedId = preferredId || props.getProperty('SPREADSHEET_ID') || '';
+function userPropKey(userId) {
+  const safe = String(userId || '').replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 64);
+  return 'STDC_SHEET_ID_' + safe;
+}
 
-  if (storedId) {
-    try {
-      const existing = SpreadsheetApp.openById(storedId);
-      props.setProperty('SPREADSHEET_ID', existing.getId());
-      return existing;
-    } catch (err) {
-      // Lanjut buat spreadsheet baru jika ID lama sudah dihapus / tidak dapat diakses
+function driveBackupFileName(userId) {
+  const safe = String(userId || 'default').replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 24) || 'default';
+  return 'STDC_Drive_Backup_' + safe + '.json';
+}
+
+function upsertDriveBackup(userId, snippets) {
+  try {
+    const fileName = driveBackupFileName(userId);
+    const payload = JSON.stringify(Array.isArray(snippets) ? snippets : [], null, 2);
+    const iter = DriveApp.getFilesByName(fileName);
+    while (iter.hasNext()) {
+      const f = iter.next();
+      if (!f.isTrashed()) {
+        f.setContent(payload);
+        return f.getId();
+      }
     }
+    const created = DriveApp.createFile(fileName, payload, MimeType.PLAIN_TEXT);
+    return created.getId();
+  } catch (err) {
+    return '';
+  }
+}
+
+function readDriveBackup(userId) {
+  try {
+    const iter = DriveApp.getFilesByName(driveBackupFileName(userId));
+    while (iter.hasNext()) {
+      const f = iter.next();
+      if (!f.isTrashed()) {
+        const parsed = JSON.parse(f.getBlob().getDataAsString() || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      }
+    }
+  } catch (err) {}
+  return [];
+}
+
+function listDriveSpreadsheetsAndFiles() {
+  const files = [];
+  try {
+    const ssIter = DriveApp.getFilesByType(MimeType.GOOGLE_SHEETS);
+    let count = 0;
+    while (ssIter.hasNext() && count < 40) {
+      const f = ssIter.next();
+      if (f.isTrashed()) continue;
+      files.push({
+        id: f.getId(),
+        name: f.getName(),
+        mimeType: f.getMimeType(),
+        modifiedTime: f.getLastUpdated().toISOString(),
+        sizeBytes: f.getSize(),
+        webViewLink: f.getUrl(),
+      });
+      count++;
+    }
+  } catch (err) {
+    // Drive scope optional jika belum diotorisasi di Apps Script
+  }
+  return files;
+}
+
+function findExistingSpreadsheetForUser(userId, preferredId) {
+  const props = PropertiesService.getScriptProperties();
+  const candidates = [];
+  if (preferredId) candidates.push(preferredId);
+  const perUserId = props.getProperty(userPropKey(userId));
+  if (perUserId) candidates.push(perUserId);
+
+  for (let i = 0; i < candidates.length; i++) {
+    try {
+      const ss = SpreadsheetApp.openById(candidates[i]);
+      props.setProperty(userPropKey(userId), ss.getId());
+      return { spreadsheet: ss, created: false, matchedExisting: true };
+    } catch (err) {}
   }
 
-  const created = SpreadsheetApp.create(SPREADSHEET_TITLE);
-  props.setProperty('SPREADSHEET_ID', created.getId());
-  return created;
+  // Cari di Google Drive berdasarkan nama STDC / DevVault
+  try {
+    const targets = [
+      SPREADSHEET_TITLE + ' - ' + userId.slice(0, 24),
+      SPREADSHEET_TITLE,
+      LEGACY_SPREADSHEET_TITLE,
+    ];
+    for (let t = 0; t < targets.length; t++) {
+      const iter = DriveApp.getFilesByName(targets[t]);
+      while (iter.hasNext()) {
+        const file = iter.next();
+        if (!file.isTrashed() && file.getMimeType() === MimeType.GOOGLE_SHEETS) {
+          const ss = SpreadsheetApp.openById(file.getId());
+          props.setProperty(userPropKey(userId), ss.getId());
+          return { spreadsheet: ss, created: false, matchedExisting: true };
+        }
+      }
+    }
+  } catch (err) {}
+
+  return { spreadsheet: null, created: false, matchedExisting: false };
+}
+
+function getOrCreateSpreadsheetForUser(userId, preferredId, customTitle) {
+  const found = findExistingSpreadsheetForUser(userId, preferredId);
+  if (found.spreadsheet && !customTitle) {
+    return found;
+  }
+  const title = String(customTitle || (SPREADSHEET_TITLE + ' - ' + userId.slice(0, 12)))
+    .trim()
+    .slice(0, 120);
+  const created = SpreadsheetApp.create(title);
+  PropertiesService.getScriptProperties().setProperty(userPropKey(userId), created.getId());
+  return { spreadsheet: created, created: true, matchedExisting: false };
 }
 
 function ensureSheetWithHeaders(spreadsheet, sheetName, headers) {
   let sheet = spreadsheet.getSheetByName(sheetName);
+  if (!sheet && sheetName === DEFAULT_SHEET_NAME) {
+    sheet = spreadsheet.getSheetByName(LEGACY_SHEET_NAME);
+  }
   if (!sheet) {
     const defaultSheet = spreadsheet.getSheets()[0];
     if (
@@ -66,10 +170,10 @@ function ensureSheetWithHeaders(spreadsheet, sheetName, headers) {
       defaultSheet.getLastRow() === 0 &&
       defaultSheet.getName() === 'Sheet1'
     ) {
-      defaultSheet.setName(sheetName);
+      defaultSheet.setName(nameOrDefault(sheetName));
       sheet = defaultSheet;
     } else {
-      sheet = spreadsheet.insertSheet(sheetName);
+      sheet = spreadsheet.insertSheet(nameOrDefault(sheetName));
     }
   }
 
@@ -84,6 +188,10 @@ function ensureSheetWithHeaders(spreadsheet, sheetName, headers) {
   }
 
   return sheet;
+}
+
+function nameOrDefault(sheetName) {
+  return String(sheetName || DEFAULT_SHEET_NAME).trim().slice(0, 64) || DEFAULT_SHEET_NAME;
 }
 
 function verifyRequestIdentity(body) {
@@ -149,9 +257,7 @@ function appendSyncLog(spreadsheet, userId, action, status, detail) {
       String(status).slice(0, 20),
       neutralizeCell(String(detail).slice(0, 300)),
     ]);
-  } catch (err) {
-    // Jangan gagalkan operasi utama hanya karena penulisan log gagal
-  }
+  } catch (err) {}
 }
 
 function rowToSnippet(row) {
@@ -170,13 +276,25 @@ function rowToSnippet(row) {
   };
 }
 
+function collectUserSnippets(sheet, userId) {
+  const values = sheet.getDataRange().getValues();
+  const snippets = [];
+  for (let i = 1; i < values.length; i++) {
+    const rowOwner = String(values[i][1] || '').trim();
+    if (String(values[i][0]) && (rowOwner === userId || rowOwner === '')) {
+      snippets.push(rowToSnippet(values[i]));
+    }
+  }
+  return snippets;
+}
+
 function doGet(e) {
   try {
     const action = String((e && e.parameter && e.parameter.action) || 'health');
     if (action === 'health') {
       return jsonResponse({
         ok: true,
-        service: 'DevVault Pro Sheets Backend',
+        service: 'STDC Drive & Sheets Backend',
         version: APP_VERSION,
         timestamp: new Date().toISOString(),
       });
@@ -209,32 +327,60 @@ function doPost(e) {
     }
 
     const userId = auth.userId;
-    const sheetName = String(body.sheetName || DEFAULT_SHEET_NAME).trim().slice(0, 64) || DEFAULT_SHEET_NAME;
-    const spreadsheet = getOrCreateSpreadsheet(String(body.spreadsheetId || '').trim());
-    const sheet = ensureSheetWithHeaders(spreadsheet, sheetName, HEADERS);
+    const sheetName = nameOrDefault(body.sheetName);
 
-    if (action === 'init_sheet') {
-      const rowCount = Math.max(0, sheet.getLastRow() - 1);
-      appendSyncLog(spreadsheet, userId, 'SHEET_INIT', 'SUCCESS', 'Sheet siap digunakan');
+    if (action === 'list_drive') {
       return jsonResponse({
         ok: true,
         version: APP_VERSION,
+        driveFiles: listDriveSpreadsheetsAndFiles(),
+      });
+    }
+
+    const preferredId = String(body.spreadsheetId || '').trim();
+    const customTitle = action === 'create_spreadsheet'
+      ? String(body.title || (SPREADSHEET_TITLE + ' - ' + userId.slice(0, 12))).trim()
+      : '';
+    const resolved = getOrCreateSpreadsheetForUser(userId, preferredId, customTitle);
+    const spreadsheet = resolved.spreadsheet;
+    const sheet = ensureSheetWithHeaders(spreadsheet, sheetName, HEADERS);
+
+    if (action === 'init_sheet' || action === 'auto_discover_and_init' || action === 'create_spreadsheet') {
+      const sheetSnippets = collectUserSnippets(sheet, userId);
+      const backupSnippets = readDriveBackup(userId);
+      const mergedMap = {};
+      sheetSnippets.forEach(function (s) { mergedMap[s.id] = s; });
+      backupSnippets.forEach(function (b) {
+        if (!b || !b.id) return;
+        const prev = mergedMap[b.id];
+        const bVer = Math.max(1, Number(b.syncVersion) || 1);
+        const pVer = prev ? Math.max(1, Number(prev.syncVersion) || 1) : 0;
+        if (!prev || bVer > pVer || (bVer === pVer && String(b.code || '').length > String(prev.code || '').length)) {
+          mergedMap[b.id] = b;
+        }
+      });
+      const snippets = Object.keys(mergedMap).map(function (k) { return mergedMap[k]; });
+      const msg = resolved.created
+        ? 'Spreadsheet baru dibuat otomatis & backup Drive permanen siap.'
+        : 'Spreadsheet lama terhubung otomatis (' + snippets.length + ' snippet permanen).';
+      appendSyncLog(spreadsheet, userId, 'SHEET_INIT', 'SUCCESS', msg);
+      return jsonResponse({
+        ok: true,
+        version: APP_VERSION,
+        created: resolved.created,
+        matchedExisting: resolved.matchedExisting,
         spreadsheetId: spreadsheet.getId(),
         spreadsheetUrl: spreadsheet.getUrl(),
         sheetName: sheet.getName(),
-        rowCount,
-        message: 'Spreadsheet & header otomatis berhasil disiapkan.',
+        rowCount: snippets.length,
+        snippets,
+        driveFiles: listDriveSpreadsheetsAndFiles(),
+        message: msg,
       });
     }
 
     if (action === 'list') {
-      const values = sheet.getDataRange().getValues();
-      const snippets = [];
-      for (let i = 1; i < values.length; i++) {
-        if (String(values[i][1]) === userId && String(values[i][0])) {
-          snippets.push(rowToSnippet(values[i]));
-        }
-      }
+      const snippets = collectUserSnippets(sheet, userId);
       appendSyncLog(spreadsheet, userId, 'SHEET_SYNC_PULL', 'SUCCESS', 'Dimuat ' + snippets.length + ' snippet');
       return jsonResponse({
         ok: true,
@@ -259,7 +405,7 @@ function doPost(e) {
       const values = sheet.getDataRange().getValues();
       let foundRow = -1;
       for (let i = 1; i < values.length; i++) {
-        if (String(values[i][0]) === id && String(values[i][1]) === userId) {
+        if (String(values[i][0]) === id && (String(values[i][1]) === userId || String(values[i][1]) === '')) {
           foundRow = i + 1;
           break;
         }
@@ -270,7 +416,7 @@ function doPost(e) {
         userId,
         neutralizeCell(String(item.title).slice(0, 160)),
         lang,
-        neutralizeCell(String(item.code).slice(0, 49000)), // Batas aman 50k karakter per sel Sheets
+        neutralizeCell(String(item.code).slice(0, 49000)),
         Number(item.sizeBytes) || 0,
         Math.max(1, Number(item.syncVersion) || 1),
         String(item.updatedAt || nowIso),
@@ -283,7 +429,8 @@ function doPost(e) {
         sheet.appendRow(rowData);
       }
 
-      appendSyncLog(spreadsheet, userId, 'SHEET_SYNC_PUSH', 'SUCCESS', 'Upsert snippet ' + id);
+      upsertDriveBackup(userId, collectUserSnippets(sheet, userId));
+      appendSyncLog(spreadsheet, userId, 'SHEET_SYNC_PUSH', 'SUCCESS', 'Upsert permanen ' + id);
       return jsonResponse({
         ok: true,
         spreadsheetId: spreadsheet.getId(),
@@ -301,16 +448,17 @@ function doPost(e) {
       const values = sheet.getDataRange().getValues();
       let deleted = false;
       for (let i = values.length - 1; i >= 1; i--) {
-        if (String(values[i][0]) === targetId && String(values[i][1]) === userId) {
+        if (String(values[i][0]) === targetId && (String(values[i][1]) === userId || String(values[i][1]) === '')) {
           sheet.deleteRow(i + 1);
           deleted = true;
         }
       }
-      appendSyncLog(spreadsheet, userId, 'SHEET_SYNC_PUSH', 'SUCCESS', 'Hapus snippet ' + targetId);
+      upsertDriveBackup(userId, collectUserSnippets(sheet, userId));
+      appendSyncLog(spreadsheet, userId, 'SHEET_MANUAL_DELETE', 'WARNING', 'Hapus manual ' + targetId);
       return jsonResponse({ ok: true, deleted, id: targetId });
     }
 
-    if (action === 'bulk_sync') {
+    if (action === 'bulk_sync' || action === 'sync_backup') {
       const items = Array.isArray(body.snippets) ? body.snippets : [];
       const values = sheet.getDataRange().getValues();
       const retainedRows = [];
@@ -318,9 +466,12 @@ function doPost(e) {
 
       for (let i = 1; i < values.length; i++) {
         const row = values[i];
-        if (String(row[1]) === userId && String(row[0])) {
-          userMap[String(row[0])] = row;
-        } else if (String(row[0])) {
+        const rowId = String(row[0] || '').trim();
+        if (!rowId) continue;
+        const rowOwner = String(row[1] || '').trim();
+        if (rowOwner === userId || rowOwner === '') {
+          userMap[rowId] = row;
+        } else {
           retainedRows.push(row);
         }
       }
@@ -330,6 +481,16 @@ function doPost(e) {
         if (!item || !item.id || !item.title || !item.code) return;
         const id = String(item.id).trim();
         const existingRow = userMap[id];
+        const inVer = Math.max(1, Number(item.syncVersion) || 1);
+        const inUpd = Date.parse(item.updatedAt || '') || 0;
+        const prevVer = existingRow ? Math.max(1, Number(existingRow[6]) || 1) : 0;
+        const prevUpd = existingRow ? (Date.parse(existingRow[7] || '') || 0) : 0;
+
+        // Non-destructive merge: never overwrite a newer remote version with an older payload
+        if (existingRow && (inVer < prevVer || (inVer === prevVer && inUpd < prevUpd))) {
+          return;
+        }
+
         const lang = ALLOWED_LANGUAGES.includes(String(item.language || '').toLowerCase())
           ? String(item.language).toLowerCase()
           : 'javascript';
@@ -340,7 +501,7 @@ function doPost(e) {
           lang,
           neutralizeCell(String(item.code).slice(0, 49000)),
           Number(item.sizeBytes) || 0,
-          Math.max(1, Number(item.syncVersion) || 1),
+          inVer,
           String(item.updatedAt || nowIso),
           existingRow ? String(existingRow[8] || nowIso) : String(item.createdAt || nowIso),
         ];
@@ -351,19 +512,20 @@ function doPost(e) {
       });
       const finalRows = retainedRows.concat(mergedUserRows);
 
-      if (sheet.getLastRow() > 1) {
-        sheet.getRange(2, 1, sheet.getLastRow() - 1, HEADERS.length).clearContent();
-      }
+      // Write merged superset in place WITHOUT clearContent()
       if (finalRows.length > 0) {
         sheet.getRange(2, 1, finalRows.length, HEADERS.length).setValues(finalRows);
       }
+
+      const mergedSnippets = mergedUserRows.map(rowToSnippet);
+      upsertDriveBackup(userId, mergedSnippets);
 
       appendSyncLog(
         spreadsheet,
         userId,
         'SHEET_SYNC_PUSH',
         'SUCCESS',
-        'Bulk sync ' + items.length + ' snippet (total user: ' + mergedUserRows.length + ')'
+        'Merge permanen ' + items.length + ' snippet (total user: ' + mergedUserRows.length + ')'
       );
       return jsonResponse({
         ok: true,
@@ -371,7 +533,8 @@ function doPost(e) {
         spreadsheetUrl: spreadsheet.getUrl(),
         sheetName: sheet.getName(),
         rowCount: mergedUserRows.length,
-        message: 'Bulk sync selesai.',
+        snippets: mergedSnippets,
+        message: 'Sinkronisasi permanen selesai.',
       });
     }
 

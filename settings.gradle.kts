@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "DevVault Pro"
+rootProject.name = "STDC"
 
 include(":app")

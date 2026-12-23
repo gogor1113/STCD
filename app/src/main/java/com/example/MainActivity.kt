@@ -1,5 +1,6 @@
 package com.example
 
+import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -9,6 +10,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -81,11 +83,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import coil.compose.AsyncImage
+import com.example.data.auth.WorkspaceAuthOutcome
+import com.example.data.auth.extractWorkspaceTokenFromIntent
+import com.example.data.auth.findActivity
+import com.example.data.auth.requestWorkspaceAuthorization
 import com.example.data.auth.signOutGoogle
 import com.example.data.firebase.DevVaultRepository
 import com.example.data.model.AppDestination
 import com.example.data.model.SnippetItem
 import com.example.data.model.UiState
+import com.example.data.sheets.GoogleWorkspaceClient
 import com.example.data.sheets.SheetsSyncClient
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.EditorScreen
@@ -137,7 +144,7 @@ private val NAV_TABS = listOf(
     NavTab(AppDestination.VAULT, "Vault", Icons.Rounded.FolderCopy, Icons.Outlined.FolderCopy),
     NavTab(AppDestination.EDITOR, "Editor", Icons.Rounded.EditNote, Icons.Outlined.EditNote),
     NavTab(AppDestination.RUNNER, "Runner", Icons.Rounded.PlayArrow, Icons.Outlined.PlayArrow),
-    NavTab(AppDestination.SHEETS, "Sheets", Icons.Rounded.TableChart, Icons.Outlined.TableChart),
+    NavTab(AppDestination.SHEETS, "Drive", Icons.Rounded.TableChart, Icons.Outlined.TableChart),
 )
 
 @Composable
@@ -199,7 +206,9 @@ private fun AuthenticatedDevVaultShell(
                 DevVaultViewModel(
                     repository = DevVaultRepository(db),
                     sheetsClient = SheetsSyncClient(),
+                    workspaceClient = GoogleWorkspaceClient(),
                     currentUserId = user.uid,
+                    currentUserEmail = user.email,
                     currentIdTokenProvider = googleIdTokenProvider,
                 )
             }
@@ -217,6 +226,51 @@ private fun AuthenticatedDevVaultShell(
     val runnerState by viewModel.runnerState.collectAsStateWithLifecycle()
     val syncFeedback by viewModel.syncFeedback.collectAsStateWithLifecycle()
     val snackbarMessage by viewModel.snackbarMessage.collectAsStateWithLifecycle()
+    val driveFilesState by viewModel.driveFilesState.collectAsStateWithLifecycle()
+    val workspaceAuthorized by viewModel.workspaceAuthorized.collectAsStateWithLifecycle()
+    val workspaceStatus by viewModel.workspaceStatus.collectAsStateWithLifecycle()
+
+    val workspaceAuthLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult(),
+    ) { activityResult ->
+        val act = context.findActivity()
+        if (activityResult.resultCode == Activity.RESULT_OK && act != null) {
+            when (val outcome = extractWorkspaceTokenFromIntent(act, activityResult.data)) {
+                is WorkspaceAuthOutcome.Authorized -> viewModel.onWorkspaceAccessTokenGranted(outcome.accessToken)
+                is WorkspaceAuthOutcome.Error -> viewModel.onWorkspaceAuthorizationMissing(outcome.message)
+                is WorkspaceAuthOutcome.ResolutionRequired -> Unit
+            }
+        } else {
+            viewModel.onWorkspaceAuthorizationMissing("Izin Drive & Sheets belum disetujui. Ketuk Hubungkan Drive untuk memuat data.")
+        }
+    }
+
+    val triggerWorkspaceAuth: () -> Unit = {
+        val act = context.findActivity()
+        if (act != null) {
+            scope.launch {
+                when (val outcome = requestWorkspaceAuthorization(act, user.email)) {
+                    is WorkspaceAuthOutcome.Authorized -> viewModel.onWorkspaceAccessTokenGranted(outcome.accessToken)
+                    is WorkspaceAuthOutcome.ResolutionRequired -> {
+                        runCatching {
+                            workspaceAuthLauncher.launch(
+                                IntentSenderRequest.Builder(outcome.pendingIntent.intentSender).build()
+                            )
+                        }.onFailure {
+                            viewModel.onWorkspaceAuthorizationMissing("Gagal membuka dialog izin Google Drive.")
+                        }
+                    }
+                    is WorkspaceAuthOutcome.Error -> {
+                        viewModel.onWorkspaceAuthorizationMissing(outcome.message)
+                    }
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(user.uid) {
+        triggerWorkspaceAuth()
+    }
 
     var pendingExportText by remember { mutableStateOf<String?>(null) }
 
@@ -364,7 +418,7 @@ private fun AuthenticatedDevVaultShell(
                     onExportJson = { list: List<SnippetItem> ->
                         pendingExportText = SheetsSyncClient.exportToDevVaultJson(list)
                         val dateStr = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-                        exportJsonLauncher.launch("DevVault_$dateStr.json")
+                        exportJsonLauncher.launch("STDC_$dateStr.json")
                     },
                     onPushSync = viewModel::pushAllToGoogleSheet,
                     onOpenSheetsTab = { viewModel.navigateTo(AppDestination.SHEETS) },
@@ -390,9 +444,18 @@ private fun AuthenticatedDevVaultShell(
                 )
 
                 AppDestination.SHEETS -> SheetsSyncScreen(
+                    accountLabel = user.email ?: user.displayName ?: user.uid.take(8),
+                    workspaceAuthorized = workspaceAuthorized,
+                    workspaceStatus = workspaceStatus,
+                    driveFilesState = driveFilesState,
                     sheetConfig = sheetConfig,
                     auditLogs = auditLogs,
                     syncFeedback = syncFeedback,
+                    onRequestWorkspaceAccess = triggerWorkspaceAuth,
+                    onRefreshDrive = viewModel::autoLoadWorkspaceData,
+                    onCreateNewSpreadsheet = { viewModel.createAndConnectSpreadsheet() },
+                    onConnectDriveSheet = viewModel::connectDriveSpreadsheet,
+                    onImportDriveFile = viewModel::importDriveFile,
                     onSaveSettings = viewModel::saveSheetSettings,
                     onInitSheet = viewModel::initializeGoogleSheet,
                     onPushAll = viewModel::pushAllToGoogleSheet,
@@ -401,13 +464,13 @@ private fun AuthenticatedDevVaultShell(
                         val list = (snippetsState as? UiState.Success)?.data.orEmpty()
                         pendingExportText = SheetsSyncClient.exportToCsv(list)
                         val dateStr = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-                        exportCsvLauncher.launch("DevVault_Sheets_$dateStr.csv")
+                        exportCsvLauncher.launch("STDC_Sheets_$dateStr.csv")
                     },
                     onCopyScript = { script ->
                         copyToClipboard(
-                            "DevVault_Code_gs",
+                            "STDC_Code_gs",
                             script,
-                            "Kode backend Code.gs disalin ke clipboard.",
+                            "Kode backend STDC Code.gs disalin ke clipboard.",
                         )
                     },
                     modifier = contentMod,
@@ -438,12 +501,12 @@ private fun AuthenticatedDevVaultShell(
                             )
                             Column {
                                 Text(
-                                    text = "DevVault Pro",
+                                    text = "STDC",
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                     color = VaultPrimary,
                                 )
                                 Text(
-                                    text = user.displayName ?: user.email ?: "Akun Google Aktif",
+                                    text = user.email ?: user.displayName ?: "Akun Google Aktif",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = VaultTextSecondary,
                                     maxLines = 1,
@@ -464,7 +527,10 @@ private fun AuthenticatedDevVaultShell(
                             Spacer(modifier = Modifier.width(6.dp))
                         }
                         IconButton(
-                            onClick = { signOutGoogle(credentialManager, scope) },
+                            onClick = {
+                                viewModel.clearWorkspaceToken()
+                                signOutGoogle(credentialManager, scope)
+                            },
                             modifier = Modifier.testTag("sign_out_button"),
                         ) {
                             Icon(

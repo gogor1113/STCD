@@ -4,19 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-  <title>DevVault Pro · Cloud &amp; Auto-Sheets (v1.2.0)</title>
+  <title>STDC · Permanent Sync (Drive, Sheets, GitHub &amp; HTML v1.4.0)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
       --bg: #0b1121;
       --bg-deep: #070c18;
@@ -43,11 +38,7 @@
       --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
-
-    html {
-      color-scheme: dark;
-    }
-
+    html { color-scheme: dark; }
     body {
       font-family: var(--font-body);
       background: radial-gradient(circle at 18% 12%, #182740 0%, var(--bg) 52%, var(--bg-deep) 100%);
@@ -56,11 +47,7 @@
       line-height: 1.5;
       padding: 16px 14px 56px;
     }
-
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-    }
+    .container { max-width: 980px; margin: 0 auto; }
 
     /* Header */
     .topbar {
@@ -77,69 +64,49 @@
       margin-bottom: 16px;
       box-shadow: var(--shadow);
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-mark {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
-      background: linear-gradient(135deg, rgba(96, 207, 255, 0.2), rgba(167, 139, 250, 0.2));
-      border: 1px solid rgba(96, 207, 255, 0.45);
+      background: linear-gradient(135deg, rgba(96, 207, 255, 0.22), rgba(167, 139, 250, 0.22));
+      border: 1px solid rgba(96, 207, 255, 0.5);
       display: grid;
       place-items: center;
-      font-family: var(--font-mono);
+      font-family: var(--font-display);
       font-weight: 700;
       color: var(--primary);
-      font-size: 0.95rem;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
     }
-
     .brand h1 {
       font-family: var(--font-display);
-      font-size: 1.4rem;
-      line-height: 1.2;
+      font-size: 1.45rem;
+      line-height: 1.15;
       background: linear-gradient(135deg, var(--primary), var(--secondary));
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-
     .brand small {
       display: block;
       color: var(--text-secondary);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-family: var(--font-mono);
     }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
+    .topbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
     .user-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       background: var(--surface-code);
       border: 1px solid var(--border-strong);
-      padding: 4px 12px 4px 4px;
+      padding: 4px 10px 4px 5px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text);
     }
-
-    .user-pill img {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
+    .user-pill img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
 
     /* Buttons */
     button, .btn {
@@ -160,21 +127,9 @@
       gap: 6px;
       white-space: nowrap;
     }
-
-    button:hover:not(:disabled) {
-      border-color: var(--primary);
-      filter: brightness(1.08);
-    }
-
-    button:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
+    button:hover:not(:disabled) { border-color: var(--primary); filter: brightness(1.08); }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       border-color: transparent;
@@ -182,48 +137,31 @@
       font-weight: 700;
       box-shadow: 0 6px 18px rgba(96, 207, 255, 0.25);
     }
+    .btn-success { background: var(--success); border-color: transparent; color: #0b1121; font-weight: 700; }
+    .btn-warning { background: var(--warning); border-color: transparent; color: #0b1121; font-weight: 700; }
+    .btn-danger { background: var(--danger); border-color: transparent; color: #0b1121; font-weight: 700; }
+    .btn-download { background: var(--download); border-color: transparent; color: #0b1121; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.04); border-color: var(--border-strong); color: var(--text-secondary); }
+    .btn-sm { min-height: 32px; padding: 4px 12px; font-size: 0.76rem; }
 
-    .btn-success {
-      background: var(--success);
-      border-color: transparent;
-      color: #0b1121;
-      font-weight: 700;
+    /* Account Banner */
+    .account-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(96, 207, 255, 0.1), rgba(52, 211, 153, 0.08));
+      border: 1px solid rgba(96, 207, 255, 0.35);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
     }
-
-    .btn-warning {
-      background: var(--warning);
-      border-color: transparent;
-      color: #0b1121;
-      font-weight: 700;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      border-color: transparent;
-      color: #0b1121;
-      font-weight: 700;
-    }
-
-    .btn-download {
-      background: var(--download);
-      border-color: transparent;
-      color: #0b1121;
-    }
-
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.04);
-      border-color: var(--border-strong);
-      color: var(--text-secondary);
-    }
+    .account-banner strong { color: var(--primary); }
 
     /* Tabs */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
     .tab-btn {
       border-radius: 12px;
       min-height: 44px;
@@ -232,42 +170,14 @@
       color: var(--text-secondary);
       font-size: 0.85rem;
     }
-
-    .tab-btn.active {
-      background: rgba(96, 207, 255, 0.16);
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
+    .tab-btn.active { background: rgba(96, 207, 255, 0.16); border-color: var(--primary); color: var(--primary); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
     /* KPI Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-    }
-
-    .kpi-label {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
-    }
-
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+    .kpi-label { font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 4px; }
     .kpi-value {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
@@ -275,13 +185,7 @@
       font-weight: 600;
       color: var(--primary);
     }
-
-    .kpi-sub {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      margin-top: 2px;
-    }
+    .kpi-sub { font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px; }
 
     /* Cards & Forms */
     .card {
@@ -292,7 +196,6 @@
       margin-bottom: 16px;
       box-shadow: var(--shadow);
     }
-
     .card-title {
       font-family: var(--font-display);
       font-size: 1.1rem;
@@ -303,7 +206,6 @@
       flex-wrap: wrap;
       gap: 8px;
     }
-
     label.field-label {
       display: block;
       font-size: 0.8rem;
@@ -311,12 +213,7 @@
       font-weight: 600;
       margin-bottom: 6px;
     }
-
-    input[type="text"],
-    input[type="url"],
-    input[type="search"],
-    select,
-    textarea {
+    input[type="text"], input[type="password"], input[type="url"], input[type="search"], select, textarea {
       width: 100%;
       padding: 12px 14px;
       margin-bottom: 14px;
@@ -325,43 +222,22 @@
       border-radius: var(--radius-sm);
       color: var(--text);
       font-family: var(--font-mono);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
-
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(96, 207, 255, 0.18);
     }
-
-    textarea.code-editor {
-      min-height: 360px;
-      resize: vertical;
-      line-height: 1.65;
-      tab-size: 2;
-    }
-
-    .row-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
+    textarea.code-editor { min-height: 340px; resize: vertical; line-height: 1.65; tab-size: 2; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .search-input {
       border-radius: 999px !important;
-      padding: 14px 20px !important;
+      padding: 13px 20px !important;
       border: 1.5px solid var(--primary) !important;
     }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .chip {
       min-height: 34px;
       padding: 4px 14px;
@@ -370,12 +246,25 @@
       border: 1px solid var(--border);
       color: var(--text-secondary);
     }
+    .chip.active { background: rgba(96, 207, 255, 0.18); border-color: var(--primary); color: var(--primary); }
 
-    .chip.active {
-      background: rgba(96, 207, 255, 0.18);
-      border-color: var(--primary);
-      color: var(--primary);
+    /* Drive Files List */
+    .drive-list { display: flex; flex-direction: column; gap: 10px; }
+    .drive-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
     }
+    .drive-item.linked { border-color: rgba(52, 211, 153, 0.65); }
+    .drive-meta { min-width: 0; flex: 1; }
+    .drive-name { font-weight: 700; font-size: 0.9rem; color: var(--text); word-break: break-word; }
+    .drive-sub { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
 
     /* Snippet Item */
     .snippet-item {
@@ -387,7 +276,6 @@
       margin-bottom: 18px;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
     }
-
     .snippet-head {
       display: flex;
       justify-content: space-between;
@@ -396,21 +284,8 @@
       gap: 8px;
       padding: 14px 16px 10px;
     }
-
-    .snippet-title {
-      font-family: var(--font-display);
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .badge-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
+    .snippet-title { font-family: var(--font-display); font-size: 1.08rem; font-weight: 700; color: var(--text); }
+    .badge-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .badge {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
@@ -421,19 +296,8 @@
       background: var(--surface-header);
       color: var(--text-secondary);
     }
-
-    .badge-synced {
-      border-color: rgba(52, 211, 153, 0.5);
-      background: rgba(52, 211, 153, 0.12);
-      color: var(--success);
-    }
-
-    .badge-pending {
-      border-color: rgba(251, 191, 36, 0.45);
-      background: rgba(251, 191, 36, 0.1);
-      color: var(--warning);
-    }
-
+    .badge-synced { border-color: rgba(52, 211, 153, 0.5); background: rgba(52, 211, 153, 0.12); color: var(--success); }
+    .badge-pending { border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.1); color: var(--warning); }
     .snippet-bar {
       display: flex;
       justify-content: flex-end;
@@ -444,13 +308,7 @@
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
     }
-
-    .snippet-bar button {
-      min-height: 34px;
-      padding: 5px 12px;
-      font-size: 0.76rem;
-    }
-
+    .snippet-bar button { min-height: 34px; padding: 5px 12px; font-size: 0.76rem; }
     pre {
       margin: 0 !important;
       padding: 16px !important;
@@ -462,6 +320,7 @@
       line-height: 1.6 !important;
     }
 
+    /* Runner Output */
     .output-panel {
       display: none;
       background: #0d1b2a;
@@ -470,11 +329,7 @@
       font-family: var(--font-mono);
       font-size: 0.82rem;
     }
-
-    .output-panel.active {
-      display: block;
-    }
-
+    .output-panel.active { display: block; }
     .output-panel iframe {
       width: 100%;
       height: 260px;
@@ -483,14 +338,13 @@
       background: #fff;
       margin-top: 8px;
     }
-
     .log-line { margin: 4px 0; white-space: pre-wrap; word-break: break-word; }
     .log-err { color: var(--danger); }
     .log-warn { color: var(--warning); }
     .log-ok { color: var(--success); }
     .log-info { color: var(--primary); }
 
-    /* Status banner / toast */
+    /* Status & Toggles */
     .status-bar {
       padding: 10px 14px;
       border-radius: 12px;
@@ -501,23 +355,9 @@
       color: var(--text-secondary);
       display: none;
     }
-
-    .status-bar.show {
-      display: block;
-    }
-
-    .status-bar.ok {
-      border-color: rgba(52, 211, 153, 0.5);
-      background: rgba(52, 211, 153, 0.12);
-      color: var(--success);
-    }
-
-    .status-bar.err {
-      border-color: rgba(251, 113, 133, 0.5);
-      background: rgba(251, 113, 133, 0.12);
-      color: var(--danger);
-    }
-
+    .status-bar.show { display: block; }
+    .status-bar.ok { border-color: rgba(52, 211, 153, 0.5); background: rgba(52, 211, 153, 0.12); color: var(--success); }
+    .status-bar.err { border-color: rgba(251, 113, 133, 0.5); background: rgba(251, 113, 133, 0.12); color: var(--danger); }
     .toggle-row {
       display: flex;
       justify-content: space-between;
@@ -528,15 +368,7 @@
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
     }
-
-    .toggle-row input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--success);
-      cursor: pointer;
-      margin: 0;
-    }
-
+    .toggle-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--success); cursor: pointer; margin: 0; }
     .empty-state {
       text-align: center;
       padding: 40px 20px;
@@ -545,38 +377,15 @@
       border-radius: var(--radius);
       color: var(--text-secondary);
     }
-
-    .audit-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.8rem;
-      font-family: var(--font-mono);
-    }
-
-    .audit-table th, .audit-table td {
-      text-align: left;
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .audit-table th {
-      color: var(--text-secondary);
-      background: var(--surface-header);
-      position: sticky;
-      top: 0;
-    }
-
-    .audit-wrap {
-      max-height: 280px;
-      overflow: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
+    .audit-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; font-family: var(--font-mono); }
+    .audit-table th, .audit-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    .audit-table th { color: var(--text-secondary); background: var(--surface-header); position: sticky; top: 0; }
+    .audit-wrap { max-height: 280px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
 
     @media (max-width: 680px) {
       .kpi-grid { grid-template-columns: 1fr; }
       .tabs { grid-template-columns: repeat(2, 1fr); }
-      textarea.code-editor { min-height: 280px; }
+      textarea.code-editor { min-height: 260px; }
     }
   </style>
 </head>
@@ -584,24 +393,38 @@
 <div class="container">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark">&lt;/&gt;</div>
+      <div class="brand-mark">ST</div>
       <div>
-        <h1>DevVault Pro</h1>
-        <small>v1.2.0 · IndexedDB + Google Login + Auto-Sheets</small>
+        <h1>STDC</h1>
+        <small>v1.4.0 · Permanent Sync: Sheet ↔ Drive ↔ GitHub ↔ HTML</small>
       </div>
     </div>
     <div class="topbar-actions">
       <div id="userInfo" style="display:none;" class="user-pill">
-        <img id="userAvatar" alt="Foto profil" />
+        <img id="userAvatar" alt="Foto profil Google" />
         <span id="userName">Akun Google</span>
-        <button class="btn-ghost" style="min-height:28px;padding:2px 10px;font-size:0.74rem;" onclick="signOutGoogle()">Keluar</button>
+        <button class="btn-ghost btn-sm" onclick="switchGoogleAccount()">Ganti</button>
+        <button class="btn-danger btn-sm" onclick="signOutGoogle()">Keluar</button>
       </div>
-      <div id="gisButtonWrap"></div>
+      <button id="loginGoogleBtn" class="btn-primary" onclick="loginWithGoogle()">Masuk dengan Google</button>
       <input type="file" id="fileInput" hidden accept=".json" onchange="importJsonFile(event)" />
       <button class="btn-ghost" onclick="document.getElementById('fileInput').click()">Impor JSON</button>
       <button class="btn-success" onclick="exportJsonFile()">Ekspor JSON</button>
     </div>
   </header>
+
+  <div id="accountBanner" class="account-banner">
+    <div>
+      <strong id="bannerTitle">Mode Lokal (Belum Login Google)</strong>
+      <div id="bannerDesc" style="font-size:0.78rem;color:var(--text-secondary);">
+        Login dengan Google untuk memuat otomatis semua data Google Drive &amp; Spreadsheet. Data tersimpan permanen di Sheet &amp; backup Drive kecuali dihapus manual. Beda akun Google, beda data.
+      </div>
+    </div>
+    <div class="row-actions">
+      <button class="btn-success btn-sm" id="bannerCreateSheetBtn" onclick="createSpreadsheetAuto()" style="display:none;">+ Buat Spreadsheet Otomatis</button>
+      <button class="btn-ghost btn-sm" onclick="switchTab('sheets')">Atur Drive &amp; OAuth</button>
+    </div>
+  </div>
 
   <div id="statusBar" class="status-bar" role="status" aria-live="polite"></div>
 
@@ -609,14 +432,14 @@
     <button class="tab-btn active" data-tab="vault" onclick="switchTab('vault')">Vault</button>
     <button class="tab-btn" data-tab="editor" onclick="switchTab('editor')">Editor</button>
     <button class="tab-btn" data-tab="runner" onclick="switchTab('runner')">Runner</button>
-    <button class="tab-btn" data-tab="sheets" onclick="switchTab('sheets')">Google Sheets</button>
+    <button class="tab-btn" data-tab="sheets" onclick="switchTab('sheets')">Drive &amp; Sheets</button>
   </nav>
 
   <!-- TAB: VAULT -->
   <section id="tab-vault" class="tab-panel active">
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">Total Snippet</div>
+        <div class="kpi-label">Total Snippet Akun Ini</div>
         <div class="kpi-value" id="kpiTotal">0</div>
         <div class="kpi-sub" id="kpiVisible">0 ditampilkan</div>
       </div>
@@ -628,7 +451,7 @@
       <div class="kpi-card">
         <div class="kpi-label">Total Ukuran</div>
         <div class="kpi-value" id="kpiSize" style="color:var(--secondary);">0 B</div>
-        <div class="kpi-sub">IndexedDB + Cloud</div>
+        <div class="kpi-sub" id="kpiOwnerScope">Ruang: local</div>
       </div>
     </div>
 
@@ -645,7 +468,8 @@
 
     <div class="row-actions" style="margin-bottom:16px;">
       <button class="btn-primary" onclick="startNewSnippet()">+ Snippet Baru</button>
-      <button class="btn-ghost" id="quickSyncBtn" onclick="pushAllToSheet()">Sync ke Sheets</button>
+      <button class="btn-success" onclick="createSpreadsheetAuto()">Buat / Hubungkan Sheet</button>
+      <button class="btn-ghost" onclick="fullAutoSyncNow()">Sync Semua (Sheet·Drive·GH)</button>
       <button class="btn-ghost" onclick="exportCsvFile()">Ekspor CSV</button>
     </div>
 
@@ -702,38 +526,37 @@
     </div>
   </section>
 
-  <!-- TAB: GOOGLE SHEETS & AUTH CONFIG -->
+  <!-- TAB: GOOGLE DRIVE & SHEETS -->
   <section id="tab-sheets" class="tab-panel">
     <div class="card">
       <div class="card-title">
-        <span>Koneksi Login Google &amp; Database Google Sheets Otomatis</span>
+        <span>Login Google, Auto-Load Drive &amp; Koneksi Spreadsheet Otomatis</span>
         <span class="badge" id="sheetStatusBadge">Belum Terhubung</span>
       </div>
       <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:14px;">
-        Tempel URL Web App Google Apps Script Anda di bawah ini. Saat tombol <strong>Buat Sheet Otomatis</strong> ditekan, sistem akan otomatis membuat Spreadsheet, header kolom, dan log sinkronisasi. Saat berhasil login Google, data langsung dimuat otomatis.
+        Masukkan <strong>Google OAuth Web Client ID</strong> Anda lalu klik <strong>Masuk dengan Google</strong>. Sistem otomatis memindai Google Drive, menghubungkan Spreadsheet <code>STDC Database</code> (atau lama) jika sudah ada, dan memisahkan data per akun Google. Token akses disimpan hanya di memori sementara.
       </p>
 
-      <label class="field-label" for="scriptUrlInput">URL Web App Google Apps Script (HTTPS)</label>
-      <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-
-      <label class="field-label" for="sheetNameInput">Nama Tab Spreadsheet</label>
-      <input type="text" id="sheetNameInput" maxlength="64" value="DevVault_Snippets" />
-
-      <label class="field-label" for="googleClientIdInput">Google OAuth Web Client ID (Opsional untuk Login Google GIS)</label>
+      <label class="field-label" for="googleClientIdInput">Google OAuth Web Client ID (Google Cloud Console · Authorized JS Origin: URL GitHub Pages Anda)</label>
       <input type="text" id="googleClientIdInput" placeholder="1234567890-xxxx.apps.googleusercontent.com" />
+
+      <label class="field-label" for="sheetNameInput">Nama Tab Spreadsheet Default</label>
+      <input type="text" id="sheetNameInput" maxlength="64" value="STDC_Snippets" />
 
       <div class="toggle-row">
         <div>
-          <strong style="font-size:0.88rem;">Auto-Sync Perubahan ke Google Sheets</strong>
-          <div style="font-size:0.78rem;color:var(--text-secondary);">Otomatis push saat tambah, edit, atau hapus snippet.</div>
+          <strong style="font-size:0.88rem;">Auto-Sync Permanen (Sheet ↔ Drive ↔ HTML)</strong>
+          <div style="font-size:0.78rem;color:var(--text-secondary);">Merge non-destruktif otomatis (tanpa menghapus data yang sudah ada) saat simpan, tab aktif, dan tiap 60 detik. Data hanya terhapus jika Anda menekan Hapus manual.</div>
         </div>
         <input type="checkbox" id="autoSyncToggle" checked />
       </div>
 
       <div class="row-actions" style="margin-bottom:12px;">
-        <button class="btn-primary" onclick="saveConfig()">Simpan Konfigurasi</button>
-        <button class="btn-success" onclick="initGoogleSheet()">Buat Sheet Otomatis</button>
-        <button class="btn-ghost" onclick="pushAllToSheet()">Push Semua</button>
+        <button class="btn-primary" onclick="saveConfig()">Simpan Pengaturan</button>
+        <button class="btn-primary" onclick="loginWithGoogle()">Login &amp; Muat Drive</button>
+        <button class="btn-success" onclick="createSpreadsheetAuto()">Buat Spreadsheet Baru</button>
+        <button class="btn-ghost" onclick="refreshDriveAndAutoConnect()">Muat Ulang Drive</button>
+        <button class="btn-ghost" onclick="fullAutoSyncNow()">Sync Semua Sekarang</button>
         <button class="btn-ghost" onclick="pullFromSheet()">Pull dari Sheet</button>
         <a id="openSheetLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none;">
           <button type="button" class="btn-download">Buka Spreadsheet</button>
@@ -747,24 +570,69 @@
 
     <div class="card">
       <div class="card-title">
-        <span>Backend Siap Tempel: Google Apps Script (Code.gs)</span>
-        <div class="row-actions">
-          <button class="btn-primary" onclick="copyBackendScript()">Salin Kode Code.gs</button>
-          <button class="btn-ghost" onclick="toggleScriptPreview()">Lihat / Tutup</button>
+        <span>Sinkronisasi Otomatis GitHub (Contents API)</span>
+        <span class="badge" id="githubStatusBadge">Belum Aktif</span>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:12px;">
+        Hubungkan repositori GitHub agar setiap pengolahan data otomatis di-merge &amp; di-commit permanen antara <strong>Google Sheets ↔ Google Drive ↔ GitHub ↔ HTML</strong>. Token PAT disimpan <strong>hanya di memori sementara (RAM)</strong> dan tidak pernah disimpan ke penyimpanan browser.
+      </p>
+      <label class="field-label" for="githubRepoInput">Repositori GitHub (format: owner/repo)</label>
+      <input type="text" id="githubRepoInput" placeholder="username/nama-repo-stdc" />
+      <label class="field-label" for="githubBranchInput">Branch</label>
+      <input type="text" id="githubBranchInput" value="main" placeholder="main" />
+      <label class="field-label" for="githubPathInput">Path File Data JSON di Repo</label>
+      <input type="text" id="githubPathInput" placeholder="data/stdc_vault.json" />
+      <label class="field-label" for="githubTokenInput">GitHub Personal Access Token (scope: repo / contents:write · hanya di RAM)</label>
+      <input type="password" id="githubTokenInput" autocomplete="off" placeholder="ghp_... atau github_pat_..." />
+      <div class="toggle-row">
+        <div>
+          <strong style="font-size:0.88rem;">Auto-Sync ke GitHub</strong>
+          <div style="font-size:0.78rem;color:var(--text-secondary);">Otomatis merge &amp; push ke GitHub saat menyimpan snippet, menghapus manual, dan sinkronisasi latar belakang.</div>
+        </div>
+        <input type="checkbox" id="githubAutoSyncToggle" />
+      </div>
+      <div class="row-actions">
+        <button class="btn-primary" onclick="saveGitHubConfig()">Simpan Konfig GitHub</button>
+        <button class="btn-success" onclick="syncWithGitHub({ silent: false })">Sync GitHub Sekarang</button>
+        <button class="btn-ghost btn-sm" onclick="clearGitHubToken()">Hapus Token RAM</button>
+      </div>
+      <div id="lastGitHubSyncInfo" style="font-size:0.76rem;color:var(--text-muted);font-family:var(--font-mono);margin-top:8px;">
+        Status GitHub: Menunggu konfigurasi
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Explorer File &amp; Spreadsheet Google Drive Akun Ini</span>
+        <span class="badge" id="driveCountBadge">0 file</span>
+      </div>
+      <div id="driveFilesList" class="drive-list">
+        <div style="font-size:0.84rem;color:var(--text-secondary);">
+          Login dengan akun Google untuk memuat otomatis daftar Spreadsheet &amp; file backup dari Google Drive Anda.
         </div>
       </div>
-      <ol style="font-size:0.82rem;color:var(--text-secondary);padding-left:18px;margin-bottom:12px;">
-        <li>Buka <strong>script.google.com</strong> lalu buat proyek baru dan tempel kode di bawah.</li>
-        <li>Klik <strong>Deploy &gt; New deployment &gt; Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</li>
-        <li>Salin URL <code>/exec</code> ke kolom di atas lalu tekan <strong>Buat Sheet Otomatis</strong>.</li>
-      </ol>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Mode Opsional: Backend Google Apps Script (Code.gs v1.4.0)</span>
+        <div class="row-actions">
+          <button class="btn-primary btn-sm" onclick="copyBackendScript()">Salin Code.gs</button>
+          <button class="btn-ghost btn-sm" onclick="toggleScriptPreview()">Lihat / Tutup</button>
+        </div>
+      </div>
+      <label class="field-label" for="scriptUrlInput">URL Web App Google Apps Script (Opsional jika tidak memakai OAuth Client ID)</label>
+      <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div class="row-actions" style="margin-bottom:10px;">
+        <button class="btn-ghost btn-sm" onclick="initAppsScriptSheet()">Auto-Hubungkan via Apps Script</button>
+      </div>
       <div id="backendCodeWrap" style="display:none;">
         <pre><code id="backendCodeBlock"></code></pre>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">Riwayat Sinkronisasi &amp; Audit Log</div>
+      <div class="card-title">Riwayat Sinkronisasi &amp; Audit Log (Akun Aktif)</div>
       <div class="audit-wrap">
         <table class="audit-table">
           <thead>
@@ -789,20 +657,33 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v1.2.0';
-  const DB_NAME = 'DevVaultDB_v1';
+  const APP_VERSION = 'v1.4.0';
+  const DB_NAME = 'STDC_DB_v2';
   const STORE_NAME = 'snippets';
-  const CONFIG_KEY = 'devvault_config_v12';
-  const AUTH_KEY = 'devvault_auth_v12';
-  const LOG_KEY = 'devvault_logs_v12';
+  const LEGACY_DB_NAME = 'DevVaultDB_v1';
+  const CLIENT_ID_KEY = 'stdc_oauth_client_id';
+  const PROFILE_KEY = 'stdc_active_profile_v13';
+  const OAUTH_SCOPES = [
+    'openid',
+    'email',
+    'profile',
+    'https://www.googleapis.com/auth/spreadsheets',
+    'https://www.googleapis.com/auth/drive.file',
+    'https://www.googleapis.com/auth/drive.readonly',
+  ].join(' ');
+  const HEADERS = ['id','user_id','title','language','code','size_bytes','sync_version','updated_at','created_at'];
+  const LOG_HEADERS = ['timestamp','user_id','action','status','detail'];
   const PRISM_SAFE_LIMIT = 200000;
   const SHEETS_CELL_SAFE_CHARS = 49000;
   const PAGE_SIZE = 25;
 
-  const BACKEND_CODE_GS = `// DevVault Pro · Full Auto Google Sheets Backend (v1.2.0)
-const DEFAULT_SHEET_NAME = 'DevVault_Snippets';
+  const BACKEND_CODE_GS = `// STDC · Full Auto Google Drive & Google Sheets Backend (v1.4.0)
+const APP_VERSION = 'v1.4.0';
+const DEFAULT_SHEET_NAME = 'STDC_Snippets';
+const LEGACY_SHEET_NAME = 'DevVault_Snippets';
 const LOG_SHEET_NAME = 'Sync_Logs';
-const SPREADSHEET_TITLE = 'DevVault Pro Database';
+const SPREADSHEET_TITLE = 'STDC Database';
+const LEGACY_SPREADSHEET_TITLE = 'DevVault Pro Database';
 const HEADERS = ['id','user_id','title','language','code','size_bytes','sync_version','updated_at','created_at'];
 const LOG_HEADERS = ['timestamp','user_id','action','status','detail'];
 const ALLOWED_LANGUAGES = ['javascript','python','cpp','html','css'];
@@ -810,56 +691,90 @@ const ALLOWED_LANGUAGES = ['javascript','python','cpp','html','css'];
 function jsonResponse(payload) {
   return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON);
 }
-
-function getOrCreateSpreadsheet(preferredId) {
+function userPropKey(uid) { return 'STDC_SHEET_ID_' + String(uid || '').replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 64); }
+function driveBackupName(uid) { return 'STDC_Drive_Backup_' + (String(uid || 'default').replace(/[^a-zA-Z0-9_\\-]/g, '_').slice(0, 24) || 'default') + '.json'; }
+function upsertDriveBackup(uid, items) {
+  try {
+    const name = driveBackupName(uid), payload = JSON.stringify(Array.isArray(items) ? items : [], null, 2);
+    const it = DriveApp.getFilesByName(name);
+    while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) { f.setContent(payload); return f.getId(); } }
+    return DriveApp.createFile(name, payload, MimeType.PLAIN_TEXT).getId();
+  } catch (_) { return ''; }
+}
+function readDriveBackup(uid) {
+  try {
+    const it = DriveApp.getFilesByName(driveBackupName(uid));
+    while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) { const p = JSON.parse(f.getBlob().getDataAsString() || '[]'); return Array.isArray(p) ? p : []; } }
+  } catch (_) {}
+  return [];
+}
+function listDriveFiles() {
+  const out = [];
+  try {
+    const it = DriveApp.getFilesByType(MimeType.GOOGLE_SHEETS);
+    let n = 0;
+    while (it.hasNext() && n < 40) {
+      const f = it.next();
+      if (!f.isTrashed()) { out.push({ id: f.getId(), name: f.getName(), mimeType: f.getMimeType(), modifiedTime: f.getLastUpdated().toISOString(), sizeBytes: f.getSize(), webViewLink: f.getUrl() }); n++; }
+    }
+  } catch (_) {}
+  return out;
+}
+function getOrCreateSpreadsheet(userId, preferredId, customTitle) {
   const props = PropertiesService.getScriptProperties();
-  const storedId = preferredId || props.getProperty('SPREADSHEET_ID') || '';
-  if (storedId) {
+  if (!customTitle) {
+    const ids = [preferredId, props.getProperty(userPropKey(userId)) || ''].filter(Boolean);
+    for (let i = 0; i < ids.length; i++) {
+      try { const ss = SpreadsheetApp.openById(ids[i]); props.setProperty(userPropKey(userId), ss.getId()); return { ss, created: false, matchedExisting: true }; } catch (_) {}
+    }
     try {
-      const ss = SpreadsheetApp.openById(storedId);
-      props.setProperty('SPREADSHEET_ID', ss.getId());
-      return ss;
+      const names = [SPREADSHEET_TITLE + ' - ' + userId.slice(0, 24), SPREADSHEET_TITLE, LEGACY_SPREADSHEET_TITLE];
+      for (let t = 0; t < names.length; t++) {
+        const it = DriveApp.getFilesByName(names[t]);
+        while (it.hasNext()) {
+          const f = it.next();
+          if (!f.isTrashed() && f.getMimeType() === MimeType.GOOGLE_SHEETS) {
+            const ss = SpreadsheetApp.openById(f.getId());
+            props.setProperty(userPropKey(userId), ss.getId());
+            return { ss, created: false, matchedExisting: true };
+          }
+        }
+      }
     } catch (_) {}
   }
-  const created = SpreadsheetApp.create(SPREADSHEET_TITLE);
-  props.setProperty('SPREADSHEET_ID', created.getId());
-  return created;
+  const title = String(customTitle || (SPREADSHEET_TITLE + ' - ' + userId.slice(0, 12))).slice(0, 120);
+  const created = SpreadsheetApp.create(title);
+  props.setProperty(userPropKey(userId), created.getId());
+  return { ss: created, created: true, matchedExisting: false };
 }
-
 function ensureSheet(ss, name, headers) {
   let sheet = ss.getSheetByName(name);
+  if (!sheet && name === DEFAULT_SHEET_NAME) sheet = ss.getSheetByName(LEGACY_SHEET_NAME);
   if (!sheet) {
     const first = ss.getSheets()[0];
-    if (name === DEFAULT_SHEET_NAME && first && first.getLastRow() === 0 && first.getName() === 'Sheet1') {
-      first.setName(name);
-      sheet = first;
-    } else {
-      sheet = ss.insertSheet(name);
-    }
+    if (name === DEFAULT_SHEET_NAME && first && first.getLastRow() === 0 && first.getName() === 'Sheet1') { first.setName(name); sheet = first; }
+    else sheet = ss.insertSheet(name);
   }
   if (sheet.getLastRow() === 0) {
-    const r = sheet.getRange(1, 1, 1, headers.length);
-    r.setValues([headers]).setBackground('#0B1121').setFontColor('#60CFFF').setFontWeight('bold');
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setBackground('#0B1121').setFontColor('#60CFFF').setFontWeight('bold');
     sheet.setFrozenRows(1);
     sheet.getRange(1, 1, sheet.getMaxRows(), headers.length).setNumberFormat('@');
   }
   return sheet;
 }
-
-function safeCell(v) {
-  const s = String(v == null ? '' : v);
-  return /^[=+\\-@\\t\\r]/.test(s) ? "'" + s : s;
+function safeCell(v) { const s = String(v == null ? '' : v); return /^[=+\\-@\\t\\r]/.test(s) ? "'" + s : s; }
+function restoreCell(v) { const s = String(v == null ? '' : v); return (s.length > 1 && s[0] === "'" && /^[=+\\-@\\t\\r]/.test(s[1])) ? s.slice(1) : s; }
+function readUserRows(sheet, userId) {
+  const vals = sheet.getDataRange().getValues(), out = [];
+  for (let i = 1; i < vals.length; i++) {
+    const owner = String(vals[i][1] || '').trim();
+    if (vals[i][0] && (owner === userId || owner === '')) {
+      out.push({ id: String(vals[i][0]), userId, title: restoreCell(vals[i][2]), language: String(vals[i][3] || 'javascript'), code: restoreCell(vals[i][4]), sizeBytes: Number(vals[i][5]) || 0, syncVersion: Math.max(1, Number(vals[i][6]) || 1), updatedAt: String(vals[i][7] || '') });
+    }
+  }
+  return out;
 }
-
-function restoreCell(v) {
-  const s = String(v == null ? '' : v);
-  return (s.length > 1 && s[0] === "'" && /^[=+\\-@\\t\\r]/.test(s[1])) ? s.slice(1) : s;
-}
-
-function doGet() {
-  return jsonResponse({ ok: true, service: 'DevVault Pro Sheets Backend', version: '${APP_VERSION}' });
-}
-
+function doGet() { return jsonResponse({ ok: true, service: 'STDC Drive & Sheets Backend', version: APP_VERSION }); }
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
@@ -868,74 +783,65 @@ function doPost(e) {
     const action = String(body.action || '');
     const userId = String(body.userId || '').trim();
     if (!userId) return jsonResponse({ ok: false, error: 'userId wajib diisi' });
-
-    const ss = getOrCreateSpreadsheet(String(body.spreadsheetId || ''));
+    if (action === 'list_drive') return jsonResponse({ ok: true, driveFiles: listDriveFiles() });
+    const resolved = getOrCreateSpreadsheet(userId, String(body.spreadsheetId || ''), action === 'create_spreadsheet' ? String(body.title || '') : '');
+    const ss = resolved.ss;
     const sheetName = String(body.sheetName || DEFAULT_SHEET_NAME).trim().slice(0, 64);
     const sheet = ensureSheet(ss, sheetName, HEADERS);
     const logSheet = ensureSheet(ss, LOG_SHEET_NAME, LOG_HEADERS);
-
-    if (action === 'init_sheet') {
-      logSheet.appendRow([new Date().toISOString(), userId, 'SHEET_INIT', 'SUCCESS', 'Sheet siap']);
-      return jsonResponse({ ok: true, spreadsheetId: ss.getId(), spreadsheetUrl: ss.getUrl(), sheetName: sheet.getName(), rowCount: Math.max(0, sheet.getLastRow() - 1) });
+    if (action === 'init_sheet' || action === 'auto_discover_and_init' || action === 'create_spreadsheet') {
+      const sheetSnippets = readUserRows(sheet, userId), backupSnippets = readDriveBackup(userId), map = {};
+      sheetSnippets.forEach(s => { map[s.id] = s; });
+      backupSnippets.forEach(b => { if (!b || !b.id) return; const p = map[b.id]; if (!p || (Number(b.syncVersion) || 1) > (Number(p.syncVersion) || 1)) map[b.id] = b; });
+      const snippets = Object.values(map);
+      const msg = resolved.created ? 'Spreadsheet baru & backup Drive permanen siap.' : 'Spreadsheet lama terhubung otomatis.';
+      logSheet.appendRow([new Date().toISOString(), userId, 'SHEET_INIT', 'SUCCESS', msg]);
+      return jsonResponse({ ok: true, created: resolved.created, matchedExisting: resolved.matchedExisting, spreadsheetId: ss.getId(), spreadsheetUrl: ss.getUrl(), sheetName: sheet.getName(), rowCount: snippets.length, snippets, driveFiles: listDriveFiles(), message: msg });
     }
     if (action === 'list') {
-      const vals = sheet.getDataRange().getValues();
-      const snippets = [];
-      for (let i = 1; i < vals.length; i++) {
-        if (String(vals[i][1]) === userId && vals[i][0]) {
-          snippets.push({
-            id: String(vals[i][0]),
-            userId,
-            title: restoreCell(vals[i][2]),
-            language: ALLOWED_LANGUAGES.includes(String(vals[i][3])) ? String(vals[i][3]) : 'javascript',
-            code: restoreCell(vals[i][4]),
-            sizeBytes: Number(vals[i][5]) || 0,
-            syncVersion: Math.max(1, Number(vals[i][6]) || 1),
-            updatedAt: String(vals[i][7] || '')
-          });
-        }
-      }
+      const snippets = readUserRows(sheet, userId);
       return jsonResponse({ ok: true, spreadsheetId: ss.getId(), spreadsheetUrl: ss.getUrl(), sheetName: sheet.getName(), snippets, rowCount: snippets.length });
     }
     if (action === 'upsert') {
-      const it = body.snippet || {};
-      const vals = sheet.getDataRange().getValues();
+      const it = body.snippet || {}, vals = sheet.getDataRange().getValues();
       let rowIdx = -1;
-      for (let i = 1; i < vals.length; i++) {
-        if (String(vals[i][0]) === String(it.id) && String(vals[i][1]) === userId) { rowIdx = i + 1; break; }
-      }
+      for (let i = 1; i < vals.length; i++) if (String(vals[i][0]) === String(it.id) && (String(vals[i][1]) === userId || String(vals[i][1]) === '')) { rowIdx = i + 1; break; }
       const now = new Date().toISOString();
       const row = [String(it.id), userId, safeCell(it.title), ALLOWED_LANGUAGES.includes(it.language) ? it.language : 'javascript', safeCell(String(it.code || '').slice(0, 49000)), Number(it.sizeBytes) || 0, Number(it.syncVersion) || 1, it.updatedAt || now, rowIdx > 0 ? vals[rowIdx - 1][8] : (it.createdAt || now)];
       if (rowIdx > 0) sheet.getRange(rowIdx, 1, 1, HEADERS.length).setValues([row]); else sheet.appendRow(row);
-      logSheet.appendRow([now, userId, 'SHEET_SYNC_PUSH', 'SUCCESS', 'Upsert ' + it.id]);
+      upsertDriveBackup(userId, readUserRows(sheet, userId));
+      logSheet.appendRow([now, userId, 'SHEET_SYNC_PUSH', 'SUCCESS', 'Upsert permanen ' + it.id]);
       return jsonResponse({ ok: true, spreadsheetId: ss.getId(), spreadsheetUrl: ss.getUrl(), sheetName: sheet.getName() });
     }
     if (action === 'delete') {
       const vals = sheet.getDataRange().getValues();
-      for (let i = vals.length - 1; i >= 1; i--) {
-        if (String(vals[i][0]) === String(body.snippetId) && String(vals[i][1]) === userId) sheet.deleteRow(i + 1);
-      }
+      for (let i = vals.length - 1; i >= 1; i--) if (String(vals[i][0]) === String(body.snippetId) && (String(vals[i][1]) === userId || String(vals[i][1]) === '')) sheet.deleteRow(i + 1);
+      upsertDriveBackup(userId, readUserRows(sheet, userId));
+      logSheet.appendRow([new Date().toISOString(), userId, 'SHEET_MANUAL_DELETE', 'WARNING', 'Hapus manual ' + body.snippetId]);
       return jsonResponse({ ok: true });
     }
-    if (action === 'bulk_sync') {
-      const items = Array.isArray(body.snippets) ? body.snippets : [];
-      const vals = sheet.getDataRange().getValues();
-      const kept = [], map = {};
+    if (action === 'bulk_sync' || action === 'sync_backup') {
+      const items = Array.isArray(body.snippets) ? body.snippets : [], vals = sheet.getDataRange().getValues(), kept = [], map = {};
       for (let i = 1; i < vals.length; i++) {
-        if (String(vals[i][1]) === userId && vals[i][0]) map[String(vals[i][0])] = vals[i];
+        const owner = String(vals[i][1] || '').trim();
+        if ((owner === userId || owner === '') && vals[i][0]) map[String(vals[i][0])] = vals[i];
         else if (vals[i][0]) kept.push(vals[i]);
       }
       const now = new Date().toISOString();
       items.forEach(it => {
         if (!it || !it.id) return;
         const prev = map[String(it.id)];
-        map[String(it.id)] = [String(it.id), userId, safeCell(it.title), ALLOWED_LANGUAGES.includes(it.language) ? it.language : 'javascript', safeCell(String(it.code || '').slice(0, 49000)), Number(it.sizeBytes) || 0, Number(it.syncVersion) || 1, it.updatedAt || now, prev ? prev[8] : (it.createdAt || now)];
+        const inVer = Math.max(1, Number(it.syncVersion) || 1), inUpd = Date.parse(it.updatedAt || '') || 0;
+        const prevVer = prev ? Math.max(1, Number(prev[6]) || 1) : 0, prevUpd = prev ? (Date.parse(prev[7] || '') || 0) : 0;
+        if (prev && (inVer < prevVer || (inVer === prevVer && inUpd < prevUpd))) return;
+        map[String(it.id)] = [String(it.id), userId, safeCell(it.title), ALLOWED_LANGUAGES.includes(it.language) ? it.language : 'javascript', safeCell(String(it.code || '').slice(0, 49000)), Number(it.sizeBytes) || 0, inVer, it.updatedAt || now, prev ? prev[8] : (it.createdAt || now)];
       });
       const out = kept.concat(Object.values(map));
-      if (sheet.getLastRow() > 1) sheet.getRange(2, 1, sheet.getLastRow() - 1, HEADERS.length).clearContent();
       if (out.length > 0) sheet.getRange(2, 1, out.length, HEADERS.length).setValues(out);
-      logSheet.appendRow([now, userId, 'SHEET_SYNC_PUSH', 'SUCCESS', 'Bulk sync ' + items.length + ' item']);
-      return jsonResponse({ ok: true, spreadsheetId: ss.getId(), spreadsheetUrl: ss.getUrl(), sheetName: sheet.getName(), rowCount: Object.keys(map).length });
+      const merged = readUserRows(sheet, userId);
+      upsertDriveBackup(userId, merged);
+      logSheet.appendRow([now, userId, 'SHEET_SYNC_PUSH', 'SUCCESS', 'Merge permanen ' + items.length + ' item']);
+      return jsonResponse({ ok: true, spreadsheetId: ss.getId(), spreadsheetUrl: ss.getUrl(), sheetName: sheet.getName(), rowCount: Object.keys(map).length, snippets: merged });
     }
     return jsonResponse({ ok: false, error: 'Action tidak dikenal' });
   } catch (err) {
@@ -947,22 +853,46 @@ function doPost(e) {
 
   const $ = (id) => document.getElementById(id);
 
-  let db = [];
+  // Tokens stay STRICTLY in memory — never persisted to localStorage or sessionStorage.
+  let oauthAccessToken = '';
+  let githubToken = '';
+  let tokenClient = null;
   let idbInstance = null;
+  let isAutoSyncing = false;
+  let autoSyncTimer = null;
+  let authUser = loadJsonStorage(PROFILE_KEY, null);
+  let googleClientId = localStorage.getItem(CLIENT_ID_KEY) || '';
+  let db = [];
+  let driveFiles = [];
+  let auditLogs = [];
+  let config = defaultConfig();
   let visibleLimit = PAGE_SIZE;
   let langFilter = '';
   let activeRunnerItem = { title: '', language: 'javascript', code: '' };
-  let config = loadJsonStorage(CONFIG_KEY, {
-    scriptUrl: '',
-    sheetName: 'DevVault_Snippets',
-    spreadsheetId: '',
-    spreadsheetUrl: '',
-    googleClientId: '',
-    autoSync: true,
-    lastSyncAt: 0,
-  });
-  let authUser = loadJsonStorage(AUTH_KEY, null);
-  let auditLogs = loadJsonStorage(LOG_KEY, []);
+
+  function defaultConfig() {
+    return {
+      scriptUrl: '',
+      sheetName: 'STDC_Snippets',
+      spreadsheetId: '',
+      spreadsheetUrl: '',
+      autoSync: true,
+      lastSyncAt: 0,
+      githubRepo: '',
+      githubBranch: 'main',
+      githubPath: '',
+      githubAutoSync: false,
+      lastGitHubSyncAt: 0,
+      lastGitHubStatus: '',
+    };
+  }
+
+  function activeOwnerKey() {
+    return authUser && authUser.sub ? String(authUser.sub) : 'local';
+  }
+
+  function configStorageKey() { return 'stdc_config_v13_' + activeOwnerKey(); }
+  function logStorageKey() { return 'stdc_logs_v13_' + activeOwnerKey(); }
 
   function loadJsonStorage(key, fallback) {
     try {
@@ -977,33 +907,18 @@ function doPost(e) {
     try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
   }
 
-  function getActiveUserId() {
-    if (authUser && authUser.sub) return String(authUser.sub);
-    let anon = localStorage.getItem('devvault_device_id');
-    if (!anon) {
-      anon = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-      localStorage.setItem('devvault_device_id', anon);
-    }
-    return anon;
-  }
-
   function showStatus(msg, type = '') {
     const el = $('statusBar');
     el.textContent = msg;
     el.className = 'status-bar show' + (type ? ' ' + type : '');
     clearTimeout(showStatus._t);
-    showStatus._t = setTimeout(() => el.classList.remove('show'), 4500);
+    showStatus._t = setTimeout(() => el.classList.remove('show'), 5200);
   }
 
   function addAudit(action, status, detail) {
-    auditLogs.unshift({
-      ts: Date.now(),
-      action,
-      status,
-      detail: String(detail || '').slice(0, 200),
-    });
+    auditLogs.unshift({ ts: Date.now(), action, status, detail: String(detail || '').slice(0, 220) });
     auditLogs = auditLogs.slice(0, 50);
-    saveJsonStorage(LOG_KEY, auditLogs);
+    saveJsonStorage(logStorageKey(), auditLogs);
     renderAuditLogs();
   }
 
@@ -1023,9 +938,7 @@ function doPost(e) {
     return (n / (1024 * 1024)).toFixed(2) + ' MB';
   }
 
-  function formatBytes(str) {
-    return formatByteCount(new Blob([str || '']).size);
-  }
+  function formatBytes(str) { return formatByteCount(new Blob([str || '']).size); }
 
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, (m) => ({
@@ -1033,7 +946,26 @@ function doPost(e) {
     }[m]));
   }
 
-  // IndexedDB
+  function safeHttpsUrl(url) {
+    const s = String(url || '').trim();
+    return s.startsWith('https://') ? s : '';
+  }
+
+  function restoreQuote(v) {
+    const s = String(v == null ? '' : v);
+    return (s.length > 1 && s[0] === "'" && /^[=+\-@\t\r]/.test(s[1])) ? s.slice(1) : s;
+  }
+
+  function inferLanguageFromName(name) {
+    const n = String(name || '').toLowerCase();
+    if (n.endsWith('.html') || n.endsWith('.htm')) return 'html';
+    if (n.endsWith('.css')) return 'css';
+    if (n.endsWith('.py')) return 'python';
+    if (n.endsWith('.cpp') || n.endsWith('.c') || n.endsWith('.mq5')) return 'cpp';
+    return 'javascript';
+  }
+
+  // IndexedDB scoped strictly by ownerKey ("beda akun Google beda data")
   function openIDB() {
     return new Promise((resolve, reject) => {
       if (!('indexedDB' in window)) return reject(new Error('IndexedDB tidak tersedia'));
@@ -1041,7 +973,8 @@ function doPost(e) {
       req.onupgradeneeded = (e) => {
         const inst = e.target.result;
         if (!inst.objectStoreNames.contains(STORE_NAME)) {
-          inst.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          const store = inst.createObjectStore(STORE_NAME, { keyPath: 'storeKey' });
+          store.createIndex('ownerKey', 'ownerKey', { unique: false });
         }
       };
       req.onsuccess = (e) => { idbInstance = e.target.result; resolve(idbInstance); };
@@ -1049,10 +982,67 @@ function doPost(e) {
     });
   }
 
-  async function idbLoadAll() {
+  async function migrateLegacyDataOnce() {
+    try {
+      const flag = 'stdc_migrated_legacy_v13';
+      if (localStorage.getItem(flag)) return;
+      const legacyItems = [];
+      // Migrate legacy localStorage v_db
+      const rawLegacy = localStorage.getItem('v_db');
+      if (rawLegacy) {
+        const arr = JSON.parse(rawLegacy);
+        if (Array.isArray(arr)) arr.forEach((it) => legacyItems.push(it));
+      }
+      // Migrate legacy DevVaultDB_v1 if present
+      if ('indexedDB' in window) {
+        const oldRows = await new Promise((resolve) => {
+          const r = indexedDB.open(LEGACY_DB_NAME, 1);
+          r.onsuccess = (ev) => {
+            const oldDb = ev.target.result;
+            if (!oldDb.objectStoreNames.contains('snippets')) { oldDb.close(); return resolve([]); }
+            const g = oldDb.transaction('snippets', 'readonly').objectStore('snippets').getAll();
+            g.onsuccess = () => { oldDb.close(); resolve(Array.isArray(g.result) ? g.result : []); };
+            g.onerror = () => { oldDb.close(); resolve([]); };
+          };
+          r.onerror = () => resolve([]);
+        });
+        oldRows.forEach((it) => legacyItems.push(it));
+      }
+      if (legacyItems.length > 0) {
+        const inst = idbInstance || await openIDB();
+        await new Promise((resolve, reject) => {
+          const tx = inst.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          legacyItems.forEach((it, i) => {
+            const title = String(it.t || it.title || '').trim();
+            const code = String(it.c || it.code || '');
+            if (!title || !code) return;
+            const id = String(it.id || `mig_${Date.now()}_${i}`);
+            store.put({
+              storeKey: 'local::' + id,
+              ownerKey: 'local',
+              id,
+              order: Number(it.order || Date.now() - i),
+              t: title,
+              l: String(it.l || it.language || 'javascript').toLowerCase(),
+              c: code,
+              syncVersion: Number(it.syncVersion || 1),
+              synced: false,
+            });
+          });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+      localStorage.setItem(flag, '1');
+    } catch (_) {}
+  }
+
+  async function idbLoadOwner(ownerKey) {
     const inst = idbInstance || await openIDB();
     return new Promise((resolve, reject) => {
-      const req = inst.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
+      const idx = inst.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).index('ownerKey');
+      const req = idx.getAll(IDBKeyRange.only(ownerKey));
       req.onsuccess = () => {
         const rows = Array.isArray(req.result) ? req.result : [];
         rows.sort((a, b) => Number(b.order || 0) - Number(a.order || 0));
@@ -1062,220 +1052,931 @@ function doPost(e) {
     });
   }
 
-  async function idbPut(item) {
+  async function idbPutItem(ownerKey, item) {
+    const inst = idbInstance || await openIDB();
+    const record = { ...item, ownerKey, storeKey: ownerKey + '::' + String(item.id) };
+    return new Promise((resolve, reject) => {
+      const req = inst.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).put(record);
+      req.onsuccess = () => resolve(record);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbDeleteItem(ownerKey, id) {
     const inst = idbInstance || await openIDB();
     return new Promise((resolve, reject) => {
-      const req = inst.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).put(item);
+      const req = inst.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(ownerKey + '::' + String(id));
       req.onsuccess = () => resolve(true);
       req.onerror = () => reject(req.error);
     });
   }
 
-  async function idbDelete(id) {
+  async function idbReplaceOwner(ownerKey, items) {
     const inst = idbInstance || await openIDB();
-    return new Promise((resolve, reject) => {
-      const req = inst.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(String(id));
-      req.onsuccess = () => resolve(true);
-      req.onerror = () => reject(req.error);
-    });
-  }
-
-  async function idbReplaceAll(items) {
-    const inst = idbInstance || await openIDB();
+    const existing = await idbLoadOwner(ownerKey);
     return new Promise((resolve, reject) => {
       const tx = inst.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
-      store.clear();
-      items.forEach((it) => store.put(it));
+      existing.forEach((old) => store.delete(old.storeKey));
+      items.forEach((it) => store.put({ ...it, ownerKey, storeKey: ownerKey + '::' + String(it.id) }));
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => reject(tx.error);
     });
   }
 
-  // Google Sign-In via Google Identity Services (no hardcoded client secret)
-  function decodeJwtPayload(token) {
-    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    return JSON.parse(decodeURIComponent(escape(atob(base64))));
+  async function loadAccountWorkspaceState() {
+    config = loadJsonStorage(configStorageKey(), defaultConfig());
+    auditLogs = loadJsonStorage(logStorageKey(), []);
+    try {
+      db = await idbLoadOwner(activeOwnerKey());
+    } catch (_) {
+      db = [];
+    }
+    renderAuthUI();
+    renderConfigUI();
+    renderAuditLogs();
+    renderDriveFiles();
+    render();
   }
 
-  function initGoogleIdentity() {
-    const wrap = $('gisButtonWrap');
-    wrap.innerHTML = '';
-    if (authUser && authUser.sub) {
-      $('userInfo').style.display = 'inline-flex';
-      $('userName').textContent = authUser.name || authUser.email || 'Akun Google';
-      if (authUser.picture) {
-        $('userAvatar').src = authUser.picture;
-        $('userAvatar').style.display = 'block';
-      } else {
-        $('userAvatar').style.display = 'none';
-      }
-      return;
+  // Google OAuth 2.0 via GIS Token Client (in-memory token only)
+  function ensureTokenClient() {
+    const cid = ($('googleClientIdInput').value.trim() || googleClientId).trim();
+    if (!cid) {
+      switchTab('sheets');
+      showStatus('Masukkan Google OAuth Web Client ID terlebih dahulu lalu klik Login & Muat Drive.', 'err');
+      $('googleClientIdInput').focus();
+      return null;
     }
-    $('userInfo').style.display = 'none';
-    if (!config.googleClientId || !window.google || !google.accounts || !google.accounts.id) return;
-    google.accounts.id.initialize({
-      client_id: config.googleClientId.trim(),
-      callback: (resp) => {
-        try {
-          const payload = decodeJwtPayload(resp.credential);
-          authUser = {
-            sub: payload.sub,
-            name: payload.name || '',
-            email: payload.email || '',
-            picture: payload.picture || '',
-            idToken: resp.credential,
-          };
-          saveJsonStorage(AUTH_KEY, authUser);
-          initGoogleIdentity();
-          addAudit('LOGIN_SUCCESS', 'SUCCESS', 'Login Google berhasil: ' + (authUser.name || authUser.sub));
-          showStatus('Berhasil masuk sebagai ' + (authUser.name || 'Akun Google') + '. Memuat data...', 'ok');
-          if (config.scriptUrl) pullFromSheet();
-        } catch (err) {
-          showStatus('Gagal memproses token Google: ' + err.message, 'err');
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+      showStatus('Library Google Identity Services sedang dimuat. Coba klik lagi dalam 2 detik.', 'err');
+      return null;
+    }
+    googleClientId = cid;
+    localStorage.setItem(CLIENT_ID_KEY, cid);
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: cid,
+      scope: OAUTH_SCOPES,
+      callback: async (resp) => {
+        if (resp.error) {
+          showStatus('Login Google dibatalkan atau gagal: ' + resp.error, 'err');
+          return;
         }
+        oauthAccessToken = resp.access_token || '';
+        await handleOAuthLoginSuccess();
       },
-      auto_select: true,
     });
-    google.accounts.id.renderButton(wrap, { theme: 'filled_black', size: 'medium', shape: 'pill', text: 'signin_with' });
+    return tokenClient;
   }
 
-  window.signOutGoogle = () => {
-    if (window.google && google.accounts && google.accounts.id) {
-      google.accounts.id.disableAutoSelect();
-    }
-    authUser = null;
-    localStorage.removeItem(AUTH_KEY);
-    initGoogleIdentity();
-    showStatus('Anda telah keluar dari akun Google.');
+  window.loginWithGoogle = () => {
+    const client = ensureTokenClient();
+    if (!client) return;
+    client.requestAccessToken({ prompt: oauthAccessToken ? '' : 'consent' });
   };
 
-  // Sheets Backend API
-  async function callSheetsApi(action, extra = {}) {
-    if (!config.scriptUrl || !config.scriptUrl.startsWith('https://')) {
-      throw new Error('Masukkan URL Web App Google Apps Script (https://) di tab Google Sheets.');
+  window.switchGoogleAccount = () => {
+    const client = ensureTokenClient();
+    if (!client) return;
+    client.requestAccessToken({ prompt: 'select_account' });
+  };
+
+  window.signOutGoogle = () => {
+    if (oauthAccessToken && window.google && google.accounts && google.accounts.oauth2) {
+      try { google.accounts.oauth2.revoke(oauthAccessToken, () => {}); } catch (_) {}
     }
-    const payload = {
-      action,
-      userId: getActiveUserId(),
-      idToken: authUser?.idToken || '',
-      spreadsheetId: config.spreadsheetId || '',
-      sheetName: config.sheetName || 'DevVault_Snippets',
-      ...extra,
-    };
-    const res = await fetch(config.scriptUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Hindari CORS preflight di Apps Script
-      body: JSON.stringify(payload),
+    oauthAccessToken = '';
+    githubToken = '';
+    if ($('githubTokenInput')) $('githubTokenInput').value = '';
+    authUser = null;
+    driveFiles = [];
+    localStorage.removeItem(PROFILE_KEY);
+    loadAccountWorkspaceState();
+    showStatus('Anda telah keluar. Data dialihkan ke ruang lokal yang terpisah.');
+  };
+
+  async function handleOAuthLoginSuccess() {
+    try {
+      showStatus('Memuat profil Google & memindai Google Drive...');
+      const profRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: 'Bearer ' + oauthAccessToken },
+      });
+      if (!profRes.ok) throw new Error('Gagal membaca profil akun Google.');
+      const prof = await profRes.json();
+      authUser = {
+        sub: String(prof.sub || prof.email || ''),
+        email: String(prof.email || ''),
+        name: String(prof.name || ''),
+        picture: safeHttpsUrl(prof.picture || ''),
+      };
+      saveJsonStorage(PROFILE_KEY, authUser);
+      await loadAccountWorkspaceState();
+      addAudit('LOGIN_SUCCESS', 'SUCCESS', 'Login Google: ' + (authUser.email || authUser.sub));
+      await refreshDriveAndAutoConnect();
+    } catch (err) {
+      showStatus(err.message, 'err');
+    }
+  }
+
+  // Google Drive v3 + Sheets v4 REST helpers
+  async function googleApiFetch(url, options = {}) {
+    if (!oauthAccessToken) {
+      throw new Error('Silakan klik "Masuk dengan Google" terlebih dahulu.');
+    }
+    const res = await fetch(url, {
+      ...options,
+      headers: {
+        Authorization: 'Bearer ' + oauthAccessToken,
+        'Content-Type': 'application/json',
+        ...(options.headers || {}),
+      },
     });
     const text = await res.text();
-    let json;
-    try { json = JSON.parse(text); } catch (_) {
-      throw new Error('Respons bukan JSON. Pastikan akses Web App disetel ke "Anyone".');
+    let json = {};
+    try { json = text ? JSON.parse(text) : {}; } catch (_) {}
+    if (!res.ok) {
+      if (res.status === 401) oauthAccessToken = '';
+      const msg = (json.error && json.error.message) || ('HTTP ' + res.status);
+      throw new Error(msg);
     }
-    if (!json.ok) throw new Error(json.error || 'Permintaan ke Google Sheets gagal.');
-    if (json.spreadsheetId) config.spreadsheetId = json.spreadsheetId;
-    if (json.spreadsheetUrl) config.spreadsheetUrl = json.spreadsheetUrl;
-    if (json.sheetName) config.sheetName = json.sheetName;
-    config.lastSyncAt = Date.now();
-    saveJsonStorage(CONFIG_KEY, config);
-    renderConfigUI();
     return json;
   }
 
-  window.saveConfig = () => {
-    const url = $('scriptUrlInput').value.trim();
-    if (url && !url.startsWith('https://')) {
-      return showStatus('URL Web App wajib menggunakan HTTPS.', 'err');
+  window.refreshDriveAndAutoConnect = async () => {
+    if (!oauthAccessToken) {
+      if (config.scriptUrl) return initAppsScriptSheet();
+      return window.loginWithGoogle();
     }
-    config.scriptUrl = url;
-    config.sheetName = $('sheetNameInput').value.trim() || 'DevVault_Snippets';
-    config.googleClientId = $('googleClientIdInput').value.trim();
-    config.autoSync = $('autoSyncToggle').checked;
-    saveJsonStorage(CONFIG_KEY, config);
-    renderConfigUI();
-    initGoogleIdentity();
-    showStatus('Konfigurasi Google Sheets & OAuth tersimpan.', 'ok');
-  };
-
-  window.initGoogleSheet = async () => {
-    window.saveConfig();
-    if (!config.scriptUrl) return;
     try {
-      showStatus('Menyiapkan Spreadsheet & header otomatis...');
-      const resp = await callSheetsApi('init_sheet');
-      addAudit('SHEET_INIT', 'SUCCESS', 'Spreadsheet siap (' + (resp.rowCount || 0) + ' baris)');
-      showStatus('Spreadsheet otomatis siap digunakan!', 'ok');
+      showStatus('Memindai Google Drive & mencari Spreadsheet akun ini...');
+      const q = "trashed = false and (mimeType = 'application/vnd.google-apps.spreadsheet' or mimeType = 'application/json' or mimeType = 'text/plain' or mimeType = 'text/javascript' or mimeType = 'text/html' or mimeType = 'text/css' or name contains '.json' or name contains '.txt' or name contains '.js' or name contains '.py' or name contains '.cpp')";
+      const fields = 'files(id,name,mimeType,modifiedTime,size,webViewLink)';
+      const url = `https://www.googleapis.com/drive/v3/files?pageSize=60&orderBy=modifiedTime%20desc&fields=${encodeURIComponent(fields)}&q=${encodeURIComponent(q)}`;
+      const data = await googleApiFetch(url);
+      driveFiles = Array.isArray(data.files) ? data.files : [];
+      renderDriveFiles();
+
+      const sheets = driveFiles.filter((f) => f.mimeType === 'application/vnd.google-apps.spreadsheet');
+      const matched =
+        (config.spreadsheetId && sheets.find((f) => f.id === config.spreadsheetId)) ||
+        sheets.find((f) => /stdc/i.test(f.name)) ||
+        sheets.find((f) => /devvault/i.test(f.name));
+
+      if (matched) {
+        await connectAndPullDriveSheet(matched.id, matched.name);
+      } else {
+        showStatus(`Drive dimuat (${driveFiles.length} file). Klik "Buat Spreadsheet Baru" atau pilih salah satu Sheet di tab Drive & Sheets.`, 'ok');
+      }
     } catch (err) {
       addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message);
+      showStatus('Gagal memuat Drive: ' + err.message, 'err');
+    }
+  };
+
+  window.createSpreadsheetAuto = async () => {
+    if (!oauthAccessToken) {
+      if (config.scriptUrl) return initAppsScriptSheet(true);
+      return window.loginWithGoogle();
+    }
+    try {
+      const acct = (authUser && authUser.email ? authUser.email.split('@')[0] : activeOwnerKey().slice(0, 8));
+      const title = 'STDC Database - ' + acct;
+      const tab = sanitizeTabName(config.sheetName || $('sheetNameInput').value || 'STDC_Snippets');
+      showStatus(`Membuat Spreadsheet "${title}" secara otomatis...`);
+
+      const created = await googleApiFetch('https://sheets.googleapis.com/v4/spreadsheets', {
+        method: 'POST',
+        body: JSON.stringify({
+          properties: { title },
+          sheets: [
+            { properties: { title: tab, gridProperties: { frozenRowCount: 1 } } },
+            { properties: { title: 'Sync_Logs', gridProperties: { frozenRowCount: 1 } } },
+          ],
+        }),
+      });
+      const ssId = created.spreadsheetId;
+      const ssUrl = safeHttpsUrl(created.spreadsheetUrl) || `https://docs.google.com/spreadsheets/d/${ssId}/edit`;
+
+      await writeSheetValues(ssId, `'${tab}'!A1:I1`, [HEADERS]);
+      await writeSheetValues(ssId, `'Sync_Logs'!A1:E1`, [LOG_HEADERS]);
+
+      config.spreadsheetId = ssId;
+      config.spreadsheetUrl = ssUrl;
+      config.sheetName = tab;
+      config.lastSyncAt = Date.now();
+      saveJsonStorage(configStorageKey(), config);
+      renderConfigUI();
+
+      if (db.length > 0) {
+        await pushAllToSheet();
+      }
+      addAudit('SHEET_INIT', 'SUCCESS', 'Spreadsheet dibuat otomatis: ' + title);
+      showStatus(`Spreadsheet "${title}" berhasil dibuat & terhubung otomatis!`, 'ok');
+      await refreshDriveListOnly();
+    } catch (err) {
+      addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message);
+      showStatus('Gagal membuat Spreadsheet: ' + err.message, 'err');
+    }
+  };
+
+  async function refreshDriveListOnly() {
+    try {
+      const q = "trashed = false and (mimeType = 'application/vnd.google-apps.spreadsheet' or mimeType = 'application/json' or mimeType = 'text/plain' or name contains '.json' or name contains '.txt' or name contains '.js')";
+      const fields = 'files(id,name,mimeType,modifiedTime,size,webViewLink)';
+      const data = await googleApiFetch(`https://www.googleapis.com/drive/v3/files?pageSize=60&orderBy=modifiedTime%20desc&fields=${encodeURIComponent(fields)}&q=${encodeURIComponent(q)}`);
+      driveFiles = Array.isArray(data.files) ? data.files : [];
+      renderDriveFiles();
+    } catch (_) {}
+  }
+
+  function sanitizeTabName(name) {
+    return String(name || 'STDC_Snippets').replace(/[\[\]*?\/\\:]/g, '_').trim().slice(0, 64) || 'STDC_Snippets';
+  }
+
+  async function writeSheetValues(ssId, range, values) {
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(ssId)}/values/${encodeURIComponent(range)}?valueInputOption=RAW`;
+    await googleApiFetch(url, { method: 'PUT', body: JSON.stringify({ values }) });
+  }
+
+  async function resolveTabName(ssId, preferred) {
+    const meta = await googleApiFetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(ssId)}?fields=sheets.properties.title`);
+    const titles = (meta.sheets || []).map((s) => s.properties && s.properties.title).filter(Boolean);
+    const clean = sanitizeTabName(preferred);
+    return titles.find((t) => t.toLowerCase() === clean.toLowerCase()) ||
+      titles.find((t) => t.toLowerCase() === 'stdc_snippets') ||
+      titles.find((t) => t.toLowerCase() === 'devvault_snippets') ||
+      titles[0] || clean;
+  }
+
+  // Permanent Google Drive JSON backup helpers (preserves full >49k-char snippets)
+  function driveBackupFileName() {
+    const safe = activeOwnerKey().replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 24) || 'local';
+    return 'STDC_Drive_Backup_' + safe + '.json';
+  }
+
+  async function findDriveBackupFileId() {
+    if (!oauthAccessToken) return '';
+    const q = `name = '${driveBackupFileName()}' and trashed = false`;
+    const url = `https://www.googleapis.com/drive/v3/files?pageSize=5&orderBy=modifiedTime%20desc&fields=files(id,name)&q=${encodeURIComponent(q)}`;
+    const data = await googleApiFetch(url);
+    return (data.files && data.files[0] && data.files[0].id) || '';
+  }
+
+  async function pullDriveBackupJson() {
+    if (!oauthAccessToken) return [];
+    try {
+      const fileId = await findDriveBackupFileId();
+      if (!fileId) return [];
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+        headers: { Authorization: 'Bearer ' + oauthAccessToken },
+      });
+      if (!res.ok) return [];
+      const parsed = JSON.parse(await res.text());
+      if (!Array.isArray(parsed)) return [];
+      return parsed.map((it, i) => ({
+        id: String(it.id || `drv_bak_${i}`),
+        order: Number(it.order || Date.now() - i),
+        t: String(it.t || it.title || '').trim(),
+        l: String(it.l || it.language || 'javascript').toLowerCase(),
+        c: String(it.c || it.code || ''),
+        syncVersion: Math.max(1, Number(it.syncVersion || 1)),
+        synced: true,
+      })).filter((x) => x.t && x.c);
+    } catch (_) {
+      return [];
+    }
+  }
+
+  async function upsertDriveBackupJson(items) {
+    if (!oauthAccessToken) return '';
+    const payload = JSON.stringify(items || [], null, 2);
+    const existingId = await findDriveBackupFileId();
+    if (existingId) {
+      const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingId)}?uploadType=media`, {
+        method: 'PATCH',
+        headers: { Authorization: 'Bearer ' + oauthAccessToken, 'Content-Type': 'application/json; charset=UTF-8' },
+        body: payload,
+      });
+      if (!res.ok) throw new Error('Gagal memperbarui backup permanen Drive (HTTP ' + res.status + ').');
+      return existingId;
+    }
+    const boundary = 'stdc_bak_' + Date.now();
+    const meta = JSON.stringify({ name: driveBackupFileName(), mimeType: 'application/json' });
+    const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${payload}\r\n--${boundary}--`;
+    const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + oauthAccessToken, 'Content-Type': `multipart/related; boundary=${boundary}` },
+      body,
+    });
+    if (!res.ok) throw new Error('Gagal membuat backup permanen Drive (HTTP ' + res.status + ').');
+    const json = await res.json();
+    return json.id || '';
+  }
+
+  window.connectAndPullDriveSheet = async (ssId, ssName = '', opts = {}) => {
+    const silent = Boolean(opts.silent);
+    if (!oauthAccessToken) return silent ? undefined : window.loginWithGoogle();
+    try {
+      if (!silent) showStatus('Menghubungkan & merge permanen ' + (ssName || ssId) + '...');
+      const tab = await resolveTabName(ssId, config.sheetName || 'STDC_Snippets');
+      const rangeData = await googleApiFetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(ssId)}/values/${encodeURIComponent(`'${tab}'!A1:I5000`)}`);
+      const rows = Array.isArray(rangeData.values) ? rangeData.values : [];
+      const sheetItems = parseSheetRows(rows);
+      const backupItems = await pullDriveBackupJson();
+
+      await mergeIntoActiveVault(sheetItems, true);
+      if (backupItems.length) await mergeIntoActiveVault(backupItems, true);
+
+      config.spreadsheetId = ssId;
+      config.spreadsheetUrl = `https://docs.google.com/spreadsheets/d/${ssId}/edit`;
+      config.sheetName = tab;
+      config.lastSyncAt = Date.now();
+      saveJsonStorage(configStorageKey(), config);
+      renderConfigUI();
+      renderDriveFiles();
+
+      // Non-destructive push back so local-only items persist permanently to Sheet & Drive backup
+      if (config.autoSync !== false && db.length > 0 && !opts.skipPushBack) {
+        await pushAllToSheet({ silent: true, skipGithub: true });
+      }
+      if (config.githubAutoSync && githubToken && !opts.skipGithub) {
+        await syncWithGitHub({ silent: true, skipSheet: true });
+      }
+      if (!silent) {
+        addAudit('SHEET_SYNC_PULL', 'SUCCESS', `Sinkron permanen ${db.length} item (${ssName || tab} + Drive backup)`);
+        showStatus(`Sinkron permanen selesai (${db.length} snippet aktif).`, 'ok');
+      }
+    } catch (err) {
+      addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message);
+      if (!silent) showStatus('Gagal memuat Spreadsheet: ' + err.message, 'err');
+    }
+  };
+
+  function parseSheetRows(rows) {
+    if (!rows.length) return [];
+    const header = rows[0].map((c) => String(c || '').trim().toLowerCase());
+    const owner = activeOwnerKey();
+    const email = (authUser && authUser.email || '').toLowerCase();
+    const isStdc = header.includes('title') && header.includes('code');
+    const out = [];
+
+    if (isStdc) {
+      const idIdx = header.indexOf('id');
+      const userIdx = header.indexOf('user_id');
+      const titleIdx = header.indexOf('title');
+      const langIdx = header.indexOf('language');
+      const codeIdx = header.indexOf('code');
+      const verIdx = header.indexOf('sync_version');
+      const updIdx = header.indexOf('updated_at');
+
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i] || [];
+        const rowOwner = userIdx >= 0 ? String(r[userIdx] || '').trim() : '';
+        if (rowOwner && rowOwner !== owner && (!email || rowOwner.toLowerCase() !== email)) continue;
+        const t = restoreQuote(r[titleIdx]).trim();
+        const c = restoreQuote(r[codeIdx]);
+        if (!t || !c) continue;
+        out.push({
+          id: String(r[idIdx] || `sheet_${Date.now()}_${i}`).trim(),
+          order: (updIdx >= 0 && Date.parse(r[updIdx])) || Date.now() - i,
+          t,
+          l: String(r[langIdx] || 'javascript').toLowerCase(),
+          c,
+          syncVersion: Math.max(1, Number(r[verIdx]) || 1),
+          synced: true,
+        });
+      }
+    } else {
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i] || [];
+        if (!r.some((x) => String(x || '').trim())) continue;
+        const t = String(r[0] || `Baris ${i + 1}`).trim().slice(0, 160);
+        const c = header.map((h, ci) => `${h || 'kolom_' + (ci + 1)}: ${r[ci] || ''}`).join('\n');
+        out.push({
+          id: `sheetrow_${i + 1}`,
+          order: Date.now() - i,
+          t,
+          l: 'javascript',
+          c,
+          syncVersion: 1,
+          synced: true,
+        });
+      }
+    }
+    return out;
+  }
+
+  window.importDriveFile = async (fileId, fileName) => {
+    if (!oauthAccessToken) return window.loginWithGoogle();
+    try {
+      showStatus('Mengunduh file Google Drive: ' + fileName + '...');
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+        headers: { Authorization: 'Bearer ' + oauthAccessToken },
+      });
+      if (!res.ok) throw new Error('Gagal mengunduh file Drive (HTTP ' + res.status + ').');
+      const text = await res.text();
+      let items = [];
+      if (fileName.toLowerCase().endsWith('.json') || text.trimStart().startsWith('[')) {
+        try {
+          const parsed = JSON.parse(text);
+          if (Array.isArray(parsed)) {
+            items = parsed.map((it, i) => ({
+              id: String(it.id || `drv_${fileId}_${i}`),
+              order: Number(it.order || Date.now() - i),
+              t: String(it.t || it.title || '').trim(),
+              l: String(it.l || it.language || 'javascript').toLowerCase(),
+              c: String(it.c || it.code || ''),
+              syncVersion: Math.max(1, Number(it.syncVersion || 1)),
+              synced: false,
+            })).filter((x) => x.t && x.c);
+          }
+        } catch (_) {}
+      }
+      if (!items.length && text.trim()) {
+        items = [{
+          id: 'drv_' + fileId,
+          order: Date.now(),
+          t: fileName.slice(0, 160),
+          l: inferLanguageFromName(fileName),
+          c: text.slice(0, 250000),
+          syncVersion: 1,
+          synced: false,
+        }];
+      }
+      await mergeIntoActiveVault(items, false);
+      addAudit('IMPORT_JSON', 'SUCCESS', `Muat ${items.length} item dari Drive: ${fileName}`);
+      showStatus(`Berhasil memuat ${items.length} item dari "${fileName}".`, 'ok');
+    } catch (err) {
       showStatus(err.message, 'err');
     }
   };
 
-  window.pushAllToSheet = async () => {
+  async function mergeIntoActiveVault(incoming, markSynced) {
+    const map = new Map(db.map((it) => [String(it.id), it]));
+    let changed = false;
+    incoming.forEach((r) => {
+      const id = String(r.id);
+      const local = map.get(id);
+      const rVer = Math.max(1, Number(r.syncVersion || 1));
+      const lVer = local ? Math.max(1, Number(local.syncVersion || 1)) : 0;
+      const rOrder = Number(r.order || 0);
+      const lOrder = local ? Number(local.order || 0) : 0;
+      const rLen = String(r.c || '').length;
+      const lLen = local ? String(local.c || '').length : 0;
+
+      if (!local || rVer > lVer || (rVer === lVer && (rOrder > lOrder || (rOrder === lOrder && rLen > lLen)))) {
+        map.set(id, { ...r, syncVersion: rVer, synced: markSynced ? true : Boolean(r.synced) });
+        changed = true;
+      } else if (markSynced && local && !local.synced && rVer === lVer && rLen === lLen) {
+        map.set(id, { ...local, synced: true });
+        changed = true;
+      }
+    });
+    if (changed) {
+      db = Array.from(map.values()).sort((a, b) => Number(b.order || 0) - Number(a.order || 0));
+      await idbReplaceOwner(activeOwnerKey(), db);
+      render();
+    }
+    return changed;
+  }
+
+  // Explicit manual delete from Google Sheets ONLY when user confirms Delete
+  async function deleteRowFromSheet(snippetId) {
+    if (!oauthAccessToken || !config.spreadsheetId) return;
+    const owner = activeOwnerKey();
+    const meta = await googleApiFetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(config.spreadsheetId)}?fields=sheets.properties(sheetId,title)`);
+    const sheets = meta.sheets || [];
+    const pref = sanitizeTabName(config.sheetName).toLowerCase();
+    const targetSheet = sheets.find((s) => s.properties && s.properties.title.toLowerCase() === pref) ||
+      sheets.find((s) => s.properties && s.properties.title.toLowerCase() === 'stdc_snippets') ||
+      sheets[0];
+    if (!targetSheet || !targetSheet.properties) return;
+    const tab = targetSheet.properties.title;
+    const sheetIdNum = targetSheet.properties.sheetId;
+
+    const rowsRes = await googleApiFetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(config.spreadsheetId)}/values/${encodeURIComponent(`'${tab}'!A1:B5000`)}`);
+    const rows = rowsRes.values || [];
+    const toDelete = [];
+    for (let i = 1; i < rows.length; i++) {
+      const rId = String((rows[i] && rows[i][0]) || '').trim();
+      const rOwner = String((rows[i] && rows[i][1]) || '').trim();
+      if (rId === String(snippetId) && (!rOwner || rOwner === owner)) {
+        toDelete.push(i);
+      }
+    }
+    if (!toDelete.length) return;
+    toDelete.sort((a, b) => b - a);
+    const requests = toDelete.map((rowIdx) => ({
+      deleteDimension: {
+        range: { sheetId: sheetIdNum, dimension: 'ROWS', startIndex: rowIdx, endIndex: rowIdx + 1 },
+      },
+    }));
+    await googleApiFetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(config.spreadsheetId)}:batchUpdate`, {
+      method: 'POST',
+      body: JSON.stringify({ requests }),
+    });
+  }
+
+  // Non-destructive Push / Pull (NEVER calls :clear during sync!)
+  window.pushAllToSheet = async (opts = {}) => {
+    const silent = Boolean(opts.silent);
+    if (oauthAccessToken && config.spreadsheetId) {
+      try {
+        if (!silent) showStatus('Merge permanen Google Sheets & Drive backup...');
+        const tab = await resolveTabName(config.spreadsheetId, config.sheetName);
+        const owner = activeOwnerKey();
+        const existingData = await googleApiFetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(config.spreadsheetId)}/values/${encodeURIComponent(`'${tab}'!A2:I5000`)}`);
+        const existingRows = Array.isArray(existingData.values) ? existingData.values : [];
+
+        const retainedOther = [];
+        const userMap = new Map();
+
+        existingRows.forEach((rawRow) => {
+          const row = Array.from({ length: 9 }, (_, i) => String((rawRow && rawRow[i]) ?? ''));
+          const rId = row[0].trim();
+          if (!rId) return;
+          const rOwner = row[1].trim();
+          if (rOwner && rOwner !== owner) retainedOther.push(row);
+          else userMap.set(rId, row);
+        });
+
+        // Pull permanent Drive backup first so large snippets (>49k chars) never get overwritten
+        const driveBackup = await pullDriveBackupJson();
+        if (driveBackup.length) await mergeIntoActiveVault(driveBackup, true);
+
+        const nowIso = new Date().toISOString();
+        let updatedCount = 0;
+
+        db.forEach((s) => {
+          const id = String(s.id);
+          const localVer = Math.max(1, Number(s.syncVersion || 1));
+          const localUpdMs = Number(s.order || Date.now());
+          const localUpdIso = new Date(localUpdMs).toISOString();
+          const prev = userMap.get(id);
+
+          if (!prev) {
+            userMap.set(id, [
+              id, owner, String(s.t).slice(0, 160), String(s.l || 'javascript'),
+              String(s.c || '').slice(0, SHEETS_CELL_SAFE_CHARS),
+              String(new Blob([s.c || '']).size), String(localVer), localUpdIso, nowIso,
+            ]);
+            updatedCount++;
+          } else {
+            const remVer = Math.max(1, Number(prev[6]) || 1);
+            const remUpdMs = Date.parse(prev[7] || '') || 0;
+            if (localVer > remVer || (localVer === remVer && localUpdMs >= remUpdMs)) {
+              userMap.set(id, [
+                id, owner, String(s.t).slice(0, 160), String(s.l || 'javascript'),
+                String(s.c || '').slice(0, SHEETS_CELL_SAFE_CHARS),
+                String(new Blob([s.c || '']).size), String(localVer), localUpdIso, prev[8] || nowIso,
+              ]);
+              updatedCount++;
+            }
+          }
+        });
+
+        const out = retainedOther.concat(Array.from(userMap.values()));
+        if (out.length) {
+          // Write merged superset in place — NO :clear so existing remote data is permanent!
+          await writeSheetValues(config.spreadsheetId, `'${tab}'!A2:I${out.length + 1}`, out);
+        }
+
+        // Pull any newer remote rows back into local Vault
+        const remoteMerged = Array.from(userMap.values()).map((r) => ({
+          id: r[0],
+          order: Date.parse(r[7] || '') || Date.now(),
+          t: restoreQuote(r[2]).trim(),
+          l: String(r[3] || 'javascript').toLowerCase(),
+          c: restoreQuote(r[4]),
+          syncVersion: Math.max(1, Number(r[6]) || 1),
+          synced: true,
+        })).filter((x) => x.t && x.c);
+        await mergeIntoActiveVault(remoteMerged, true);
+
+        // Save full untruncated copy in permanent Google Drive JSON backup
+        await upsertDriveBackupJson(db);
+
+        db.forEach((s) => { s.synced = true; });
+        await idbReplaceOwner(owner, db);
+        config.lastSyncAt = Date.now();
+        saveJsonStorage(configStorageKey(), config);
+        renderConfigUI();
+        render();
+
+        if (!silent) {
+          addAudit('SHEET_SYNC_PUSH', 'SUCCESS', `Merge permanen ${updatedCount} item (total ${userMap.size} + Drive backup)`);
+          showStatus(`Tersinkron permanen (${userMap.size} baris di Sheet & Drive backup)!`, 'ok');
+        }
+        if (config.githubAutoSync && githubToken && !opts.skipGithub) {
+          await syncWithGitHub({ silent: true, skipSheet: true });
+        }
+      } catch (err) {
+        addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message);
+        if (!silent) showStatus('Gagal sync ke Sheets: ' + err.message, 'err');
+      }
+      return;
+    }
+
     if (!config.scriptUrl) {
-      switchTab('sheets');
-      return showStatus('Hubungkan URL Web App Google Apps Script terlebih dahulu.', 'err');
+      if (!silent) {
+        switchTab('sheets');
+        showStatus('Login Google & buat Spreadsheet terlebih dahulu, atau isi URL Apps Script.', 'err');
+      }
+      return;
     }
     try {
-      showStatus('Mengirim ' + db.length + ' snippet ke Google Sheets...');
+      if (!silent) showStatus('Merge permanen via Apps Script...');
       const formatted = db.map((s) => ({
-        id: s.id,
-        title: s.t,
-        language: s.l,
+        id: s.id, title: s.t, language: s.l,
         code: String(s.c || '').slice(0, SHEETS_CELL_SAFE_CHARS),
         sizeBytes: new Blob([s.c || '']).size,
         syncVersion: s.syncVersion || 1,
         updatedAt: new Date(s.order || Date.now()).toISOString(),
         createdAt: new Date(s.order || Date.now()).toISOString(),
       }));
-      const resp = await callSheetsApi('bulk_sync', { snippets: formatted });
+      const resp = await callAppsScript('bulk_sync', { snippets: formatted });
+      if (Array.isArray(resp.snippets)) {
+        await mergeIntoActiveVault(resp.snippets.map((r) => ({
+          id: String(r.id), order: r.updatedAt ? Date.parse(r.updatedAt) || Date.now() : Date.now(),
+          t: r.title, l: r.language || 'javascript', c: r.code, syncVersion: Number(r.syncVersion) || 1, synced: true,
+        })), true);
+      }
       db.forEach((s) => { s.synced = true; });
-      await idbReplaceAll(db);
+      await idbReplaceOwner(activeOwnerKey(), db);
       render();
-      addAudit('SHEET_SYNC_PUSH', 'SUCCESS', 'Push ' + formatted.length + ' snippet (total: ' + (resp.rowCount || 0) + ')');
-      showStatus('Sinkronisasi selesai (' + (resp.rowCount || 0) + ' baris di Sheets).', 'ok');
+      if (!silent) {
+        addAudit('SHEET_SYNC_PUSH', 'SUCCESS', `Merge permanen (${resp.rowCount || db.length} baris)`);
+        showStatus('Sinkronisasi permanen Apps Script selesai!', 'ok');
+      }
+      if (config.githubAutoSync && githubToken && !opts.skipGithub) {
+        await syncWithGitHub({ silent: true, skipSheet: true });
+      }
+    } catch (err) {
+      addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message);
+      if (!silent) showStatus(err.message, 'err');
+    }
+  };
+
+  window.pullFromSheet = async () => {
+    if (oauthAccessToken && config.spreadsheetId) {
+      return connectAndPullDriveSheet(config.spreadsheetId, config.sheetName);
+    }
+    if (!config.scriptUrl) {
+      return showStatus('Login Google & hubungkan Spreadsheet terlebih dahulu.', 'err');
+    }
+    try {
+      showStatus('Memuat data dari Apps Script...');
+      const resp = await callAppsScript('list');
+      const remote = (Array.isArray(resp.snippets) ? resp.snippets : []).map((r) => ({
+        id: String(r.id),
+        order: r.updatedAt ? Date.parse(r.updatedAt) || Date.now() : Date.now(),
+        t: r.title,
+        l: r.language || 'javascript',
+        c: r.code,
+        syncVersion: Number(r.syncVersion) || 1,
+        synced: true,
+      }));
+      await mergeIntoActiveVault(remote, true);
+      addAudit('SHEET_SYNC_PULL', 'SUCCESS', `Dimuat ${remote.length} snippet`);
+      showStatus(`Data dimuat (${remote.length} snippet).`, 'ok');
     } catch (err) {
       addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message);
       showStatus(err.message, 'err');
     }
   };
 
-  window.pullFromSheet = async () => {
-    if (!config.scriptUrl) {
-      return showStatus('Hubungkan URL Web App Google Apps Script terlebih dahulu.', 'err');
+  // Real GitHub Contents API Auto-Sync (PAT kept strictly in memory!)
+  function encodeBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function decodeBase64Utf8(b64) {
+    const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function defaultGitHubPath() {
+    const safe = activeOwnerKey().replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 24) || 'local';
+    return `data/stdc_vault_${safe}.json`;
+  }
+
+  window.saveGitHubConfig = () => {
+    const repo = $('githubRepoInput').value.trim();
+    const branch = $('githubBranchInput').value.trim() || 'main';
+    const path = ($('githubPathInput').value.trim() || defaultGitHubPath()).replace(/^\/+/, '');
+    const patInput = $('githubTokenInput').value.trim();
+    if (repo && !/^[a-zA-Z0-9_.\-]+\/[a-zA-Z0-9_.\-]+$/.test(repo)) {
+      return showStatus('Format repo harus "owner/repo".', 'err');
     }
+    if (path.includes('..')) {
+      return showStatus('Path file GitHub tidak boleh mengandung "..".', 'err');
+    }
+    config.githubRepo = repo;
+    config.githubBranch = branch;
+    config.githubPath = path;
+    config.githubAutoSync = $('githubAutoSyncToggle').checked;
+    if (patInput) githubToken = patInput;
+    saveJsonStorage(configStorageKey(), config);
+    renderConfigUI();
+    showStatus('Konfigurasi GitHub disimpan (token PAT hanya di RAM).', 'ok');
+  };
+
+  window.clearGitHubToken = () => {
+    githubToken = '';
+    $('githubTokenInput').value = '';
+    renderConfigUI();
+    showStatus('Token GitHub dihapus dari memori RAM.');
+  };
+
+  window.syncWithGitHub = async (opts = {}) => {
+    const silent = Boolean(opts.silent);
+    const repo = (config.githubRepo || '').trim();
+    const branch = (config.githubBranch || 'main').trim();
+    const path = (config.githubPath || defaultGitHubPath()).replace(/^\/+/, '');
+    const patInput = $('githubTokenInput') ? $('githubTokenInput').value.trim() : '';
+    if (patInput) githubToken = patInput;
+
+    if (!repo || !/^[a-zA-Z0-9_.\-]+\/[a-zA-Z0-9_.\-]+$/.test(repo)) {
+      if (!silent) { switchTab('sheets'); showStatus('Isi Repositori GitHub (owner/repo) terlebih dahulu.', 'err'); }
+      return;
+    }
+    if (!githubToken) {
+      if (!silent) { switchTab('sheets'); showStatus('Masukkan GitHub PAT terlebih dahulu (disimpan hanya di RAM).', 'err'); }
+      return;
+    }
+    if (path.includes('..')) {
+      if (!silent) showStatus('Path file GitHub tidak valid.', 'err');
+      return;
+    }
+
     try {
-      showStatus('Memuat data dari Google Sheets...');
-      const resp = await callSheetsApi('list');
-      const remote = Array.isArray(resp.snippets) ? resp.snippets : [];
-      const map = new Map(db.map((it) => [String(it.id), it]));
-      let updated = 0;
-      remote.forEach((r) => {
-        const local = map.get(String(r.id));
-        const rVer = Number(r.syncVersion) || 1;
-        if (!local || rVer >= (local.syncVersion || 1)) {
-          map.set(String(r.id), {
-            id: String(r.id),
-            order: r.updatedAt ? Date.parse(r.updatedAt) || Date.now() : Date.now(),
-            t: r.title,
-            l: r.language || 'javascript',
-            c: r.code,
-            syncVersion: rVer,
-            synced: true,
-          });
-          updated++;
+      if (!silent) showStatus(`Sinkronisasi GitHub (${repo}:${branch})...`);
+      const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+      const apiBase = `https://api.github.com/repos/${repo}/contents/${encodedPath}`;
+      const headers = {
+        Authorization: 'Bearer ' + githubToken,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      };
+
+      let remoteSha = '';
+      let remoteRaw = '';
+      const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
+      if (getRes.ok) {
+        const meta = await getRes.json();
+        remoteSha = meta.sha || '';
+        if (meta.content) remoteRaw = decodeBase64Utf8(meta.content);
+      } else if (getRes.status !== 404) {
+        const errJson = await getRes.json().catch(() => ({}));
+        throw new Error((errJson && errJson.message) || ('GitHub HTTP ' + getRes.status));
+      }
+
+      if (remoteRaw.trim()) {
+        try {
+          const parsed = JSON.parse(remoteRaw);
+          if (Array.isArray(parsed) && !opts.afterManualDelete) {
+            const remoteItems = parsed.map((it, i) => ({
+              id: String(it.id || `gh_${i}`),
+              order: Number(it.order || Date.now() - i),
+              t: String(it.t || it.title || '').trim(),
+              l: String(it.l || it.language || 'javascript').toLowerCase(),
+              c: String(it.c || it.code || ''),
+              syncVersion: Math.max(1, Number(it.syncVersion || 1)),
+              synced: true,
+            })).filter((x) => x.t && x.c);
+            const pulledChanged = await mergeIntoActiveVault(remoteItems, true);
+            if (pulledChanged && ((oauthAccessToken && config.spreadsheetId) || config.scriptUrl) && !opts.skipSheet) {
+              await pushAllToSheet({ silent: true, skipGithub: true });
+            }
+          }
+        } catch (_) {}
+      }
+
+      const nextPayload = JSON.stringify(db, null, 2);
+      if (nextPayload !== remoteRaw) {
+        const putBody = {
+          message: `STDC auto-sync (${db.length} snippet) · ${new Date().toISOString()}`,
+          content: encodeBase64Utf8(nextPayload),
+          branch,
+        };
+        if (remoteSha) putBody.sha = remoteSha;
+        const putRes = await fetch(apiBase, {
+          method: 'PUT',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify(putBody),
+        });
+        if (!putRes.ok) {
+          const errJson = await putRes.json().catch(() => ({}));
+          throw new Error((errJson && errJson.message) || ('Gagal commit GitHub HTTP ' + putRes.status));
         }
-      });
-      db = Array.from(map.values()).sort((a, b) => Number(b.order || 0) - Number(a.order || 0));
-      await idbReplaceAll(db);
-      render();
-      addAudit('SHEET_SYNC_PULL', 'SUCCESS', 'Dimuat ' + remote.length + ' baris (' + updated + ' diperbarui)');
-      showStatus('Data Google Sheets dimuat (' + updated + ' diperbarui).', 'ok');
+        config.lastGitHubStatus = `Tersinkron (${db.length} snippet committed)`;
+        addAudit('GITHUB_SYNC', 'SUCCESS', `Commit ${db.length} snippet ke ${repo}/${path}`);
+      } else {
+        config.lastGitHubStatus = `Sudah up-to-date (${db.length} snippet)`;
+      }
+      config.lastGitHubSyncAt = Date.now();
+      saveJsonStorage(configStorageKey(), config);
+      renderConfigUI();
+      if (!silent) showStatus('Sinkronisasi GitHub berhasil: ' + config.lastGitHubStatus, 'ok');
+    } catch (err) {
+      config.lastGitHubStatus = 'Error: ' + err.message;
+      saveJsonStorage(configStorageKey(), config);
+      renderConfigUI();
+      addAudit('GITHUB_SYNC_ERROR', 'ERROR', err.message);
+      if (!silent) showStatus('Gagal sync GitHub: ' + err.message, 'err');
+    }
+  };
+
+  window.fullAutoSyncNow = async (opts = {}) => {
+    const silent = Boolean(opts.silent);
+    if (isAutoSyncing) return;
+    isAutoSyncing = true;
+    try {
+      if ((oauthAccessToken && config.spreadsheetId) || config.scriptUrl) {
+        await pushAllToSheet({ silent, skipGithub: true });
+      }
+      if (config.githubRepo && githubToken && (config.githubAutoSync || !silent)) {
+        await syncWithGitHub({ silent, skipSheet: true });
+      }
+      if (!silent && !oauthAccessToken && !config.scriptUrl && !githubToken) {
+        showStatus('Hubungkan Google Drive/Sheets atau GitHub terlebih dahulu.', 'err');
+      }
+    } finally {
+      isAutoSyncing = false;
+    }
+  };
+
+  async function callAppsScript(action, extra = {}) {
+    if (!config.scriptUrl || !config.scriptUrl.startsWith('https://')) {
+      throw new Error('URL Web App Apps Script harus menggunakan HTTPS.');
+    }
+    const res = await fetch(config.scriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action,
+        userId: activeOwnerKey(),
+        spreadsheetId: config.spreadsheetId || '',
+        sheetName: config.sheetName || 'STDC_Snippets',
+        ...extra,
+      }),
+    });
+    const text = await res.text();
+    let json;
+    try { json = JSON.parse(text); } catch (_) {
+      throw new Error('Respons bukan JSON. Pastikan akses Web App disetel ke "Anyone".');
+    }
+    if (!json.ok) throw new Error(json.error || 'Permintaan ke Apps Script gagal.');
+    if (json.spreadsheetId) config.spreadsheetId = json.spreadsheetId;
+    if (json.spreadsheetUrl) config.spreadsheetUrl = safeHttpsUrl(json.spreadsheetUrl);
+    if (json.sheetName) config.sheetName = json.sheetName;
+    if (Array.isArray(json.driveFiles)) { driveFiles = json.driveFiles; renderDriveFiles(); }
+    config.lastSyncAt = Date.now();
+    saveJsonStorage(configStorageKey(), config);
+    renderConfigUI();
+    return json;
+  }
+
+  window.initAppsScriptSheet = async (forceCreate = false) => {
+    window.saveConfig();
+    if (!config.scriptUrl) return showStatus('Masukkan URL Web App Apps Script terlebih dahulu.', 'err');
+    try {
+      const action = forceCreate ? 'create_spreadsheet' : 'auto_discover_and_init';
+      showStatus(forceCreate ? 'Membuat Spreadsheet baru via Apps Script...' : 'Mencari & menghubungkan Spreadsheet...');
+      const resp = await callAppsScript(action);
+      if (Array.isArray(resp.snippets) && resp.snippets.length) {
+        await mergeIntoActiveVault(resp.snippets.map((r) => ({
+          id: String(r.id), order: Date.now(), t: r.title, l: r.language || 'javascript',
+          c: r.code, syncVersion: Number(r.syncVersion) || 1, synced: true,
+        })), true);
+      }
+      addAudit('SHEET_INIT', 'SUCCESS', resp.message || 'Spreadsheet siap');
+      showStatus(resp.message || 'Spreadsheet siap digunakan!', 'ok');
     } catch (err) {
       addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message);
       showStatus(err.message, 'err');
     }
+  };
+
+  window.saveConfig = () => {
+    const cid = $('googleClientIdInput').value.trim();
+    const url = $('scriptUrlInput').value.trim();
+    if (url && !url.startsWith('https://')) {
+      return showStatus('URL Web App wajib menggunakan HTTPS.', 'err');
+    }
+    googleClientId = cid;
+    localStorage.setItem(CLIENT_ID_KEY, cid);
+    config.scriptUrl = url;
+    config.sheetName = sanitizeTabName($('sheetNameInput').value || 'STDC_Snippets');
+    config.autoSync = $('autoSyncToggle').checked;
+    saveJsonStorage(configStorageKey(), config);
+    renderConfigUI();
+    showStatus('Pengaturan STDC tersimpan.', 'ok');
   };
 
   // CRUD & Navigation
@@ -1283,29 +1984,18 @@ function doPost(e) {
     document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
     document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + name));
   };
-
   window.setLangFilter = (lang) => {
     langFilter = lang;
     visibleLimit = PAGE_SIZE;
     document.querySelectorAll('#langFilterChips .chip').forEach((c) => c.classList.toggle('active', c.dataset.lang === lang));
     render();
   };
-
-  window.resetAndRender = () => {
-    visibleLimit = PAGE_SIZE;
-    render();
-  };
-
-  window.startNewSnippet = () => {
-    resetEditor();
-    switchTab('editor');
-  };
-
+  window.resetAndRender = () => { visibleLimit = PAGE_SIZE; render(); };
+  window.startNewSnippet = () => { resetEditor(); switchTab('editor'); };
   window.updateEditorMetrics = () => {
     const code = $('codeInput').value;
     $('editorSizeBadge').textContent = code.length + ' char · ' + formatBytes(code);
   };
-
   window.resetEditor = () => {
     $('editId').value = '';
     $('titleInput').value = '';
@@ -1339,32 +2029,17 @@ function doPost(e) {
       addAudit('SNIPPET_CREATED', 'SUCCESS', 'Disimpan: ' + t);
     }
 
-    await idbPut(item);
+    await idbPutItem(activeOwnerKey(), item);
     resetEditor();
     switchTab('vault');
     render();
-    showStatus('Snippet tersimpan di IndexedDB.', 'ok');
+    showStatus('Snippet tersimpan di ruang akun ini.', 'ok');
 
-    if (config.scriptUrl && config.autoSync) {
-      try {
-        await callSheetsApi('upsert', {
-          snippet: {
-            id: item.id, title: item.t, language: item.l,
-            code: item.c.slice(0, SHEETS_CELL_SAFE_CHARS),
-            sizeBytes: new Blob([item.c]).size,
-            syncVersion: item.syncVersion,
-            updatedAt: new Date(item.order).toISOString(),
-            createdAt: new Date(item.order).toISOString(),
-          },
-        });
-        item.synced = true;
-        await idbPut(item);
-        render();
-        showStatus('Auto-sync ke Google Sheets berhasil!', 'ok');
-      } catch (err) {
-        addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message);
-        showStatus('Tersimpan lokal, gagal sync Sheets: ' + err.message, 'err');
-      }
+    if (config.autoSync !== false && ((oauthAccessToken && config.spreadsheetId) || config.scriptUrl)) {
+      await pushAllToSheet({ silent: false, skipGithub: true });
+    }
+    if (config.githubAutoSync && githubToken) {
+      await syncWithGitHub({ silent: true, skipSheet: true });
     }
   };
 
@@ -1383,14 +2058,24 @@ function doPost(e) {
 
   window.deleteSnippet = async (id) => {
     const item = db.find((x) => String(x.id) === String(id));
-    if (!item || !confirm('Hapus snippet "' + item.t + '"?')) return;
+    if (!item || !confirm('Hapus PERMANEN snippet "' + item.t + '" dari perangkat, Google Sheets, Drive & GitHub?')) return;
     db = db.filter((x) => String(x.id) !== String(id));
-    await idbDelete(id);
+    await idbDeleteItem(activeOwnerKey(), id);
     render();
-    addAudit('SNIPPET_DELETED', 'WARNING', 'Dihapus: ' + item.t);
-    showStatus('Snippet dihapus.', 'ok');
-    if (config.scriptUrl && config.autoSync) {
-      callSheetsApi('delete', { snippetId: id }).catch((err) => addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message));
+    addAudit('SNIPPET_DELETED', 'WARNING', 'Hapus manual: ' + item.t);
+    showStatus('Snippet dihapus manual.', 'ok');
+    if (oauthAccessToken && config.spreadsheetId) {
+      try {
+        await deleteRowFromSheet(id);
+        await upsertDriveBackupJson(db);
+      } catch (err) {
+        addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message);
+      }
+    } else if (config.autoSync && config.scriptUrl) {
+      callAppsScript('delete', { snippetId: id }).catch((err) => addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message));
+    }
+    if (config.githubAutoSync && githubToken) {
+      syncWithGitHub({ silent: true, skipSheet: true, afterManualDelete: true }).catch(() => {});
     }
   };
 
@@ -1412,7 +2097,7 @@ function doPost(e) {
     triggerDownload(item.c, name, 'text/plain;charset=utf-8');
   };
 
-  // Sandboxed Runner (no allow-same-origin to prevent XSS escape)
+  // Sandboxed Runner (no allow-same-origin)
   window.runSnippet = (id) => {
     const item = db.find((x) => String(x.id) === String(id));
     if (!item) return;
@@ -1420,7 +2105,6 @@ function doPost(e) {
     switchTab('runner');
     executeRunner();
   };
-
   window.runEditorDraft = () => {
     const c = $('codeInput').value;
     if (!c.trim()) return showStatus('Tempel kode terlebih dahulu.', 'err');
@@ -1428,17 +2112,12 @@ function doPost(e) {
     switchTab('runner');
     executeRunner();
   };
-
   window.executeRunner = () => {
     const out = $('runnerOutput');
     out.innerHTML = '';
     const { title, language, code } = activeRunnerItem;
     $('runnerTitle').textContent = title || 'Sandbox Live Runner';
-    if (!code) {
-      out.innerHTML = '<div class="log-info">Belum ada kode untuk dijalankan.</div>';
-      return;
-    }
-
+    if (!code) { out.innerHTML = '<div class="log-info">Belum ada kode untuk dijalankan.</div>'; return; }
     const start = performance.now();
     const logLine = (msg, cls = 'log-info') => {
       const div = document.createElement('div');
@@ -1446,43 +2125,29 @@ function doPost(e) {
       div.textContent = msg;
       out.appendChild(div);
     };
-
     if (language === 'python' || language === 'cpp') {
       logLine(language.toUpperCase() + ' tidak dijalankan langsung di browser.', 'log-info');
       logLine('Kode tetap disimpan & disinkronkan sebagai referensi.', 'log-ok');
       $('runnerTimeBadge').textContent = '0 ms';
       return;
     }
-
     const iframe = document.createElement('iframe');
     iframe.sandbox = 'allow-scripts';
     const isHtml = language === 'html' || code.includes('<html') || code.includes('<!doctype');
     let srcdoc = '';
-    if (isHtml) {
-      srcdoc = code;
-    } else if (language === 'css') {
+    if (isHtml) srcdoc = code;
+    else if (language === 'css') {
       srcdoc = `<!DOCTYPE html><html><head><style>${code}</style></head><body style="font-family:sans-serif;padding:16px"><h3>Preview CSS</h3><p>Paragraf contoh</p><button>Tombol</button><div class="card box">Kontainer</div></body></html>`;
     } else {
       const safeCode = JSON.stringify(code).replace(/<\/script/gi, '<\\/script');
-      srcdoc = `<!DOCTYPE html><html><body style="background:#0b1424;color:#edf2f7;font-family:monospace;padding:10px"><script>
-        (function(){
-          const emit=(lvl,args)=>parent.postMessage({__dv:true,lvl,msg:args.map(a=>typeof a==='object'?JSON.stringify(a):String(a)).join(' ')},'*');
-          const _l=console.log,_e=console.error,_w=console.warn;
-          console.log=(...a)=>{emit('log',a);_l.apply(console,a)};
-          console.error=(...a)=>{emit('err',a);_e.apply(console,a)};
-          console.warn=(...a)=>{emit('warn',a);_w.apply(console,a)};
-          try{const r=eval(${safeCode});if(r!==undefined)emit('log',[r]);else emit('ok',['Eksekusi selesai tanpa error.']);}
-          catch(err){emit('err',['Error: '+err.message]);}
-        })();
-      <\/script></body></html>`;
+      srcdoc = `<!DOCTYPE html><html><body style="background:#0b1424;color:#edf2f7;font-family:monospace;padding:10px"><script>(function(){const emit=(lvl,args)=>parent.postMessage({__stdc:true,lvl,msg:args.map(a=>typeof a==='object'?JSON.stringify(a):String(a)).join(' ')},'*');const _l=console.log,_e=console.error,_w=console.warn;console.log=(...a)=>{emit('log',a);_l.apply(console,a)};console.error=(...a)=>{emit('err',a);_e.apply(console,a)};console.warn=(...a)=>{emit('warn',a);_w.apply(console,a)};try{const r=eval(${safeCode});if(r!==undefined)emit('log',[r]);else emit('ok',['Eksekusi selesai tanpa error.']);}catch(err){emit('err',['Error: '+err.message]);}})();<\/script></body></html>`;
     }
     iframe.srcdoc = srcdoc;
     out.appendChild(iframe);
     $('runnerTimeBadge').textContent = Math.max(1, Math.round(performance.now() - start)) + ' ms';
   };
-
   window.addEventListener('message', (e) => {
-    if (!e.data || !e.data.__dv) return;
+    if (!e.data || !e.data.__stdc) return;
     const out = $('runnerOutput');
     const div = document.createElement('div');
     const cls = e.data.lvl === 'err' ? 'log-err' : e.data.lvl === 'warn' ? 'log-warn' : e.data.lvl === 'ok' ? 'log-ok' : 'log-info';
@@ -1491,7 +2156,7 @@ function doPost(e) {
     out.appendChild(div);
   });
 
-  // Import / Export JSON & CSV
+  // Import / Export
   function triggerDownload(content, filename, mime) {
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
@@ -1503,30 +2168,25 @@ function doPost(e) {
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-
   window.exportJsonFile = () => {
-    if (db.length === 0) return showStatus('Belum ada data untuk diekspor.', 'err');
-    const dateStr = new Date().toISOString().slice(0, 10);
-    triggerDownload(JSON.stringify(db, null, 2), `DevVault_${dateStr}.json`, 'application/json');
-    addAudit('EXPORT_JSON', 'SUCCESS', 'Ekspor ' + db.length + ' snippet');
+    if (!db.length) return showStatus('Belum ada data untuk diekspor.', 'err');
+    const d = new Date().toISOString().slice(0, 10);
+    triggerDownload(JSON.stringify(db, null, 2), `STDC_${d}.json`, 'application/json');
+    addAudit('EXPORT_JSON', 'SUCCESS', `Ekspor ${db.length} snippet`);
   };
-
   window.exportCsvFile = () => {
-    if (db.length === 0) return showStatus('Belum ada data untuk diekspor.', 'err');
+    if (!db.length) return showStatus('Belum ada data untuk diekspor.', 'err');
     const cell = (v) => {
       const s = String(v == null ? '' : v);
       const safe = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
       return '"' + safe.replace(/"/g, '""') + '"';
     };
-    const lines = ['id,title,language,code,size_bytes,sync_version'];
-    db.forEach((s) => {
-      lines.push([cell(s.id), cell(s.t), cell(s.l), cell(String(s.c || '').slice(0, SHEETS_CELL_SAFE_CHARS)), new Blob([s.c || '']).size, s.syncVersion || 1].join(','));
-    });
-    const dateStr = new Date().toISOString().slice(0, 10);
-    triggerDownload(lines.join('\n'), `DevVault_Sheets_${dateStr}.csv`, 'text/csv;charset=utf-8');
-    addAudit('EXPORT_CSV', 'SUCCESS', 'Ekspor ' + db.length + ' baris CSV');
+    const lines = ['id,user_id,title,language,code,size_bytes,sync_version'];
+    db.forEach((s) => lines.push([cell(s.id), cell(activeOwnerKey()), cell(s.t), cell(s.l), cell(String(s.c || '').slice(0, SHEETS_CELL_SAFE_CHARS)), new Blob([s.c || '']).size, s.syncVersion || 1].join(',')));
+    const d = new Date().toISOString().slice(0, 10);
+    triggerDownload(lines.join('\n'), `STDC_Sheets_${d}.csv`, 'text/csv;charset=utf-8');
+    addAudit('EXPORT_CSV', 'SUCCESS', `Ekspor ${db.length} baris CSV`);
   };
-
   window.importJsonFile = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -1544,13 +2204,9 @@ function doPost(e) {
           syncVersion: Number(it.syncVersion || 1),
           synced: false,
         })).filter((it) => it.t && it.c);
-        const merged = new Map(db.map((x) => [String(x.id), x]));
-        normalized.forEach((x) => merged.set(String(x.id), x));
-        db = Array.from(merged.values()).sort((a, b) => Number(b.order || 0) - Number(a.order || 0));
-        await idbReplaceAll(db);
-        render();
-        addAudit('IMPORT_JSON', 'SUCCESS', 'Impor ' + normalized.length + ' snippet');
-        showStatus('Impor berhasil (' + normalized.length + ' snippet).', 'ok');
+        await mergeIntoActiveVault(normalized, false);
+        addAudit('IMPORT_JSON', 'SUCCESS', `Impor ${normalized.length} snippet`);
+        showStatus(`Impor berhasil (${normalized.length} snippet).`, 'ok');
       } catch (err) {
         showStatus('File JSON tidak valid: ' + err.message, 'err');
       }
@@ -1558,39 +2214,101 @@ function doPost(e) {
     };
     reader.readAsText(file);
   };
-
   window.copyBackendScript = async () => {
-    try {
-      await navigator.clipboard.writeText(BACKEND_CODE_GS);
-      showStatus('Kode backend Code.gs disalin ke clipboard.', 'ok');
-    } catch (_) {
-      $('backendCodeWrap').style.display = 'block';
-      showStatus('Silakan salin manual dari kotak kode di bawah.');
-    }
+    try { await navigator.clipboard.writeText(BACKEND_CODE_GS); showStatus('Code.gs STDC v1.4.0 disalin.', 'ok'); }
+    catch (_) { $('backendCodeWrap').style.display = 'block'; }
   };
-
   window.toggleScriptPreview = () => {
     const el = $('backendCodeWrap');
     el.style.display = el.style.display === 'none' ? 'block' : 'none';
   };
 
   // Renderers
+  function renderAuthUI() {
+    if (authUser && authUser.sub) {
+      $('userInfo').style.display = 'inline-flex';
+      $('loginGoogleBtn').style.display = oauthAccessToken ? 'none' : 'inline-flex';
+      $('loginGoogleBtn').textContent = oauthAccessToken ? '' : 'Hubungkan Ulang Drive';
+      $('userName').textContent = authUser.email || authUser.name || 'Akun Google';
+      if (authUser.picture) { $('userAvatar').src = authUser.picture; $('userAvatar').style.display = 'block'; }
+      else $('userAvatar').style.display = 'none';
+      $('bannerTitle').textContent = oauthAccessToken
+        ? 'Akun Aktif: ' + (authUser.email || authUser.name) + ' (Drive & Sheets Aktif)'
+        : 'Akun Terakhir: ' + (authUser.email || authUser.name) + ' (Klik Hubungkan Ulang Drive)';
+      $('bannerDesc').textContent = 'Seluruh data & Spreadsheet terisolasi khusus untuk akun Google ini.';
+      $('bannerCreateSheetBtn').style.display = 'inline-flex';
+      $('kpiOwnerScope').textContent = 'Akun: ' + (authUser.email ? authUser.email.split('@')[0] : authUser.sub.slice(0, 8));
+    } else {
+      $('userInfo').style.display = 'none';
+      $('loginGoogleBtn').style.display = 'inline-flex';
+      $('loginGoogleBtn').textContent = 'Masuk dengan Google';
+      $('bannerTitle').textContent = 'Mode Lokal (Belum Login Google)';
+      $('bannerDesc').textContent = 'Login dengan Google untuk memuat otomatis semua data Google Drive & Spreadsheet akun Anda. Beda akun Google, beda data.';
+      $('bannerCreateSheetBtn').style.display = 'none';
+      $('kpiOwnerScope').textContent = 'Ruang: local';
+    }
+  }
+
   function renderConfigUI() {
+    $('googleClientIdInput').value = googleClientId;
     $('scriptUrlInput').value = config.scriptUrl || '';
-    $('sheetNameInput').value = config.sheetName || 'DevVault_Snippets';
-    $('googleClientIdInput').value = config.googleClientId || '';
+    $('sheetNameInput').value = config.sheetName || 'STDC_Snippets';
     $('autoSyncToggle').checked = config.autoSync !== false;
     $('lastSyncInfo').textContent = 'Terakhir sinkron: ' + formatWib(config.lastSyncAt);
-    const connected = Boolean(config.scriptUrl && config.scriptUrl.startsWith('https://'));
-    $('sheetStatusBadge').textContent = connected ? 'Terhubung HTTPS' : 'Belum Terhubung';
-    $('sheetStatusBadge').className = 'badge ' + (connected ? 'badge-synced' : 'badge-pending');
-    $('kpiSheetState').textContent = connected ? 'Auto-Sync Aktif' : 'Mode Lokal';
-    if (config.spreadsheetUrl && config.spreadsheetUrl.startsWith('https://')) {
-      $('openSheetLink').href = config.spreadsheetUrl;
-      $('openSheetLink').style.display = 'inline-block';
-    } else {
-      $('openSheetLink').style.display = 'none';
+    const linked = Boolean((config.spreadsheetId && config.spreadsheetUrl) || (config.scriptUrl && config.scriptUrl.startsWith('https://')));
+    $('sheetStatusBadge').textContent = linked ? 'Permanen Aktif' : 'Belum Terhubung';
+    $('sheetStatusBadge').className = 'badge ' + (linked ? 'badge-synced' : 'badge-pending');
+    $('kpiSheetState').textContent = linked ? 'Permanen · Auto-Sync' : 'Mode Lokal';
+    const openUrl = safeHttpsUrl(config.spreadsheetUrl);
+    if (openUrl) { $('openSheetLink').href = openUrl; $('openSheetLink').style.display = 'inline-block'; }
+    else $('openSheetLink').style.display = 'none';
+
+    if ($('githubRepoInput')) $('githubRepoInput').value = config.githubRepo || '';
+    if ($('githubBranchInput')) $('githubBranchInput').value = config.githubBranch || 'main';
+    if ($('githubPathInput')) $('githubPathInput').value = config.githubPath || defaultGitHubPath();
+    if ($('githubAutoSyncToggle')) $('githubAutoSyncToggle').checked = Boolean(config.githubAutoSync);
+    const ghReady = Boolean(config.githubRepo && githubToken);
+    if ($('githubStatusBadge')) {
+      $('githubStatusBadge').textContent = ghReady ? 'Siap (Token RAM)' : (config.githubRepo ? 'Perlu Token RAM' : 'Belum Aktif');
+      $('githubStatusBadge').className = 'badge ' + (ghReady ? 'badge-synced' : 'badge-pending');
     }
+    if ($('lastGitHubSyncInfo')) {
+      $('lastGitHubSyncInfo').textContent = 'Status GitHub: ' + (config.lastGitHubStatus || 'Menunggu konfigurasi') +
+        (config.lastGitHubSyncAt ? ' · ' + formatWib(config.lastGitHubSyncAt) : '');
+    }
+  }
+
+  function renderDriveFiles() {
+    $('driveCountBadge').textContent = driveFiles.length + ' file';
+    const wrap = $('driveFilesList');
+    if (!driveFiles.length) {
+      wrap.innerHTML = `<div style="font-size:0.84rem;color:var(--text-secondary);">${oauthAccessToken ? 'Tidak ada Spreadsheet atau file kode ditemukan di Drive. Klik "Buat Spreadsheet Baru" untuk membuat database STDC otomatis.' : 'Login dengan akun Google untuk memuat otomatis daftar Spreadsheet & file backup dari Google Drive Anda.'}</div>`;
+      return;
+    }
+    wrap.innerHTML = driveFiles.slice(0, 25).map((f, idx) => {
+      const isSheet = f.mimeType === 'application/vnd.google-apps.spreadsheet';
+      const isLinked = f.id === config.spreadsheetId;
+      const safeName = escapeHtml(f.name);
+      const link = safeHttpsUrl(f.webViewLink);
+      return `<div class="drive-item ${isLinked ? 'linked' : ''}">
+        <div class="drive-meta">
+          <div class="drive-name">${isSheet ? '[Sheet]' : '[File]'} ${safeName}</div>
+          <div class="drive-sub">${isSheet ? (isLinked ? 'Google Spreadsheet · Terhubung Otomatis' : 'Google Spreadsheet') : 'Google Drive · ' + formatByteCount(f.size || 0)}</div>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="${isSheet ? 'btn-success' : 'btn-primary'} btn-sm" data-drive-idx="${idx}" data-drive-action="${isSheet ? 'connect' : 'import'}">${isSheet ? (isLinked ? 'Muat Ulang' : 'Hubungkan') : 'Muat ke Vault'}</button>
+          ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;"><button type="button" class="btn-ghost btn-sm">Buka</button></a>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    wrap.querySelectorAll('button[data-drive-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const f = driveFiles[Number(btn.dataset.driveIdx)];
+        if (!f) return;
+        if (btn.dataset.driveAction === 'connect') connectAndPullDriveSheet(f.id, f.name);
+        else importDriveFile(f.id, f.name);
+      });
+    });
   }
 
   function renderAuditLogs() {
@@ -1607,11 +2325,7 @@ function doPost(e) {
 
   function render() {
     const q = $('searchInput').value.trim().toLowerCase();
-    const filtered = db.filter((s) => {
-      const matchLang = !langFilter || s.l === langFilter;
-      const matchQ = !q || s.t.toLowerCase().includes(q) || s.l.toLowerCase().includes(q);
-      return matchLang && matchQ;
-    });
+    const filtered = db.filter((s) => (!langFilter || s.l === langFilter) && (!q || s.t.toLowerCase().includes(q) || s.l.toLowerCase().includes(q)));
     const syncedCount = db.filter((s) => s.synced).length;
     const totalBytes = db.reduce((acc, s) => acc + new Blob([s.c || '']).size, 0);
 
@@ -1621,16 +2335,13 @@ function doPost(e) {
     $('kpiSize').textContent = formatByteCount(totalBytes);
 
     const list = $('snippetList');
-    if (filtered.length === 0) {
-      list.innerHTML = `<div class="empty-state"><h3>Belum ada snippet yang ditampilkan</h3><p style="margin:8px 0 14px;">Buat snippet baru di tab Editor atau impor file JSON cadangan Anda.</p><button class="btn-primary" onclick="startNewSnippet()">+ Buat Snippet Pertama</button></div>`;
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty-state"><h3>Belum ada snippet di ruang akun ini</h3><p style="margin:8px 0 14px;">Buat snippet baru, masuk Google untuk memuat otomatis dari Drive &amp; Spreadsheet, atau impor cadangan JSON.</p><button class="btn-primary" onclick="startNewSnippet()">+ Buat Snippet Pertama</button></div>`;
       return;
     }
-
-    const slice = filtered.slice(0, visibleLimit);
-    list.innerHTML = slice.map((s) => {
+    const visible = filtered.slice(0, visibleLimit);
+    list.innerHTML = visible.map((s, idx) => {
       const huge = (s.c || '').length > PRISM_SAFE_LIMIT;
-      const badgeCls = s.synced ? 'badge badge-synced' : 'badge badge-pending';
-      const badgeTxt = s.synced ? 'Synced' : 'Lokal';
       return `<article class="snippet-item">
         <div class="snippet-head">
           <div class="snippet-title">${escapeHtml(s.t)}</div>
@@ -1638,20 +2349,31 @@ function doPost(e) {
             <span class="badge">${escapeHtml(s.l)}</span>
             <span class="badge">${formatBytes(s.c)}</span>
             <span class="badge">v${s.syncVersion || 1}</span>
-            <span class="${badgeCls}">${badgeTxt}</span>
+            <span class="badge ${s.synced ? 'badge-synced' : 'badge-pending'}">${s.synced ? 'Synced' : 'Lokal'}</span>
           </div>
         </div>
         <div class="snippet-bar">
-          <button class="btn-success" onclick="runSnippet('${escapeHtml(s.id)}')">Jalankan</button>
-          <button onclick="copySnippet('${escapeHtml(s.id)}')">Salin</button>
-          <button class="btn-warning" onclick="prepareEdit('${escapeHtml(s.id)}')">Edit</button>
-          <button class="btn-download" onclick="downloadTxt('${escapeHtml(s.id)}')">.txt</button>
-          <button class="btn-danger" onclick="deleteSnippet('${escapeHtml(s.id)}')">Hapus</button>
+          <button type="button" class="btn-success" data-snip-idx="${idx}" data-snip-act="run">Jalankan</button>
+          <button type="button" data-snip-idx="${idx}" data-snip-act="copy">Salin</button>
+          <button type="button" class="btn-warning" data-snip-idx="${idx}" data-snip-act="edit">Edit</button>
+          <button type="button" class="btn-download" data-snip-idx="${idx}" data-snip-act="txt">.txt</button>
+          <button type="button" class="btn-danger" data-snip-idx="${idx}" data-snip-act="del">Hapus</button>
         </div>
         <pre><code class="${huge ? '' : 'language-' + escapeHtml(s.l)}">${escapeHtml(s.c)}</code></pre>
       </article>`;
     }).join('');
-
+    list.querySelectorAll('button[data-snip-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = visible[Number(btn.dataset.snipIdx)];
+        if (!s) return;
+        const act = btn.dataset.snipAct;
+        if (act === 'run') runSnippet(s.id);
+        else if (act === 'copy') copySnippet(s.id);
+        else if (act === 'edit') prepareEdit(s.id);
+        else if (act === 'txt') downloadTxt(s.id);
+        else if (act === 'del') deleteSnippet(s.id);
+      });
+    });
     if (filtered.length > visibleLimit) {
       const btn = document.createElement('button');
       btn.className = 'btn-ghost';
@@ -1660,7 +2382,6 @@ function doPost(e) {
       btn.onclick = () => { visibleLimit += PAGE_SIZE; render(); };
       list.appendChild(btn);
     }
-
     if (window.Prism) {
       list.querySelectorAll('pre code[class*="language-"]').forEach((node) => {
         if (node.textContent.length <= PRISM_SAFE_LIMIT) {
@@ -1670,40 +2391,41 @@ function doPost(e) {
     }
   }
 
+  // Background Full Auto-Sync (60s interval + visibilitychange + online)
+  function startBackgroundAutoSync() {
+    clearInterval(autoSyncTimer);
+    autoSyncTimer = setInterval(() => {
+      if (!navigator.onLine || document.hidden || config.autoSync === false) return;
+      if ((oauthAccessToken && config.spreadsheetId) || config.scriptUrl || (config.githubAutoSync && githubToken)) {
+        fullAutoSyncNow({ silent: true });
+      }
+    }, 60000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && navigator.onLine && config.autoSync !== false) {
+        if ((oauthAccessToken && config.spreadsheetId) || config.scriptUrl || (config.githubAutoSync && githubToken)) {
+          fullAutoSyncNow({ silent: true });
+        }
+      }
+    });
+    window.addEventListener('online', () => {
+      if (config.autoSync !== false) {
+        if ((oauthAccessToken && config.spreadsheetId) || config.scriptUrl || (config.githubAutoSync && githubToken)) {
+          fullAutoSyncNow({ silent: true });
+        }
+      }
+    });
+  }
+
   // Boot
   (async function init() {
     $('backendCodeBlock').textContent = BACKEND_CODE_GS;
-    renderConfigUI();
-    renderAuditLogs();
     try {
       await openIDB();
-      let rows = await idbLoadAll();
-      if (rows.length === 0) {
-        const legacyRaw = localStorage.getItem('v_db');
-        if (legacyRaw) {
-          const legacy = JSON.parse(legacyRaw);
-          if (Array.isArray(legacy) && legacy.length > 0) {
-            rows = legacy.map((it, i) => ({
-              id: String(it.id || `mig_${Date.now()}_${i}`),
-              order: Number(it.order || Date.now() - i),
-              t: String(it.t || ''),
-              l: String(it.l || 'javascript'),
-              c: String(it.c || ''),
-              syncVersion: 1,
-              synced: false,
-            })).filter((it) => it.t && it.c);
-            await idbReplaceAll(rows);
-            localStorage.removeItem('v_db');
-          }
-        }
-      }
-      db = rows;
-    } catch (_) {
-      db = loadJsonStorage('v_db', []);
-    }
-    render();
+      await migrateLegacyDataOnce();
+    } catch (_) {}
+    await loadAccountWorkspaceState();
     updateEditorMetrics();
-    window.addEventListener('load', () => initGoogleIdentity());
+    startBackgroundAutoSync();
   })();
 })();
 </script>

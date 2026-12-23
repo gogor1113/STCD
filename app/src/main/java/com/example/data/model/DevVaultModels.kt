@@ -62,9 +62,24 @@ data class SheetConfig(
     val isConfigured: Boolean
         get() = appsScriptUrl.startsWith("https://") && appsScriptUrl.contains("script.google")
 
+    val hasSpreadsheetLinked: Boolean
+        get() = spreadsheetId.isNotBlank() && spreadsheetUrl.startsWith("https://")
+
     companion object {
-        const val DEFAULT_SHEET_NAME = "DevVault_Snippets"
+        const val DEFAULT_SHEET_NAME = "STDC_Snippets"
     }
+}
+
+data class DriveFileItem(
+    val id: String,
+    val name: String,
+    val mimeType: String,
+    val modifiedTime: String = "",
+    val sizeBytes: Long = 0L,
+    val webViewLink: String = "",
+) {
+    val isSpreadsheet: Boolean
+        get() = mimeType == "application/vnd.google-apps.spreadsheet"
 }
 
 @Keep

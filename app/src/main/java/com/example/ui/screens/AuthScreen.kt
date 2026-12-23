@@ -118,7 +118,7 @@ fun AuthScreen(
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.img_auth_hero_1798044965279),
-                    contentDescription = "Ilustrasi sinkronisasi kode DevVault Pro ke Google Sheets",
+                    contentDescription = "Ilustrasi sinkronisasi kode STDC ke Google Drive dan Sheets",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -137,19 +137,19 @@ fun AuthScreen(
                     border = BorderStroke(1.dp, VaultPrimary.copy(alpha = 0.4f)),
                 ) {
                     Text(
-                        text = "v1.1.0 · Cloud & Auto-Sheets",
+                        text = "v1.3.0 · Drive, Sheets & Vault",
                         style = MaterialTheme.typography.labelSmall,
                         color = VaultPrimary,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                     )
                 }
                 Text(
-                    text = "DevVault Pro",
+                    text = "STDC",
                     style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Text(
-                    text = "Simpan snippet, jalankan HTML/CSS/JS di sandbox, dan sinkronkan otomatis dengan Google Sheets.",
+                    text = "Login dengan Google untuk memuat data Google Drive & Spreadsheet secara otomatis. Beda akun Google, beda data.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = VaultTextSecondary,
                 )
@@ -168,20 +168,20 @@ fun AuthScreen(
                 ) {
                     AuthFeatureRow(
                         icon = Icons.Outlined.CloudSync,
-                        title = "Auto-Load Setelah Login",
-                        desc = "Seluruh snippet & konfigurasi langsung dimuat otomatis saat masuk.",
+                        title = "Auto-Load Drive & Spreadsheet",
+                        desc = "Seluruh file Drive & Spreadsheet STDC terhubung otomatis saat login Google.",
                         tint = VaultPrimary,
                     )
                     AuthFeatureRow(
                         icon = Icons.Outlined.TableChart,
-                        title = "Database Google Sheets Otomatis",
-                        desc = "Header, log sinkronisasi, dan backup CSV dibuat otomatis.",
+                        title = "Buat & Hubungkan Spreadsheet",
+                        desc = "Buat Spreadsheet baru satu ketuk atau otomatis sambungkan data yang sudah ada.",
                         tint = VaultSuccess,
                     )
                     AuthFeatureRow(
                         icon = Icons.Outlined.Code,
-                        title = "Sandbox Live Code Runner",
-                        desc = "Uji JavaScript, HTML, dan CSS lengkap dengan panel output konsol.",
+                        title = "Isolasi Data Per Akun",
+                        desc = "Setiap akun Google memiliki brankas cloud & Spreadsheet yang terpisah aman.",
                         tint = VaultSecondary,
                     )
                 }
