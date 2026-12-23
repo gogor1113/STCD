@@ -15,6 +15,13 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    // Verified Admin access (server-checked email claim from Google Sign-In)
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email == 'gogor11112@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
@@ -107,9 +114,45 @@ service cloud.firestore {
              data.createdAt <= request.time;
     }
 
+    function isValidDirectoryEntry(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.email is string &&
+             data.email.size() <= 160 &&
+             data.displayName is string &&
+             data.displayName.size() <= 120 &&
+             data.spreadsheetId is string &&
+             data.spreadsheetId.size() <= 128 &&
+             isValidSheetUrl(data.spreadsheetUrl) &&
+             data.snippetCount is int &&
+             data.snippetCount >= 0 &&
+             data.storageBytes is int &&
+             data.storageBytes >= 0 &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    // Scalable lightweight user directory (Admin lists paginated summaries; users write only own entry)
+    match /adminDirectory/{userId} {
+      allow list: if isAdmin();
+      allow get: if isOwner(userId) || isAdmin();
+      allow create, update: if isOwner(userId) &&
+                               isValidId(userId) &&
+                               incoming().keys().hasAll([
+                                 'userId', 'email', 'displayName', 'spreadsheetId',
+                                 'spreadsheetUrl', 'snippetCount', 'storageBytes', 'updatedAt'
+                               ]) &&
+                               incoming().keys().hasOnly([
+                                 'userId', 'email', 'displayName', 'spreadsheetId',
+                                 'spreadsheetUrl', 'snippetCount', 'storageBytes', 'updatedAt'
+                               ]) &&
+                               isValidDirectoryEntry(incoming(), userId);
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
     match /users/{userId}/snippets/{snippetId} {
-      allow list: if isOwner(userId);
-      allow get: if isOwner(userId) && isValidId(snippetId);
+      allow list: if isOwner(userId) || isAdmin();
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(snippetId);
 
       allow create: if isOwner(userId) &&
                        isValidId(snippetId) &&
@@ -144,8 +187,8 @@ service cloud.firestore {
     }
 
     match /users/{userId}/settings/{settingId} {
-      allow list: if isOwner(userId);
-      allow get: if isOwner(userId) && settingId == 'sheetConfig';
+      allow list: if isOwner(userId) || isAdmin();
+      allow get: if (isOwner(userId) || isAdmin()) && settingId == 'sheetConfig';
 
       allow create: if isOwner(userId) &&
                        settingId == 'sheetConfig' &&
@@ -176,8 +219,8 @@ service cloud.firestore {
     }
 
     match /users/{userId}/auditLogs/{logId} {
-      allow list: if isOwner(userId);
-      allow get: if isOwner(userId) && isValidId(logId);
+      allow list: if isOwner(userId) || isAdmin();
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(logId);
 
       allow create: if isOwner(userId) &&
                        isValidId(logId) &&

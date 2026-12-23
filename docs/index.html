@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-  <title>STDC · Permanent Sync (Drive, Sheets, GitHub &amp; HTML v1.4.0)</title>
+  <title>STDC · Sharded Sync &amp; Admin DB (Google, Drive, Sheets, GitHub v1.5.0)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -162,6 +162,7 @@
 
     /* Tabs */
     .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+    .tabs.has-admin { grid-template-columns: repeat(5, 1fr); }
     .tab-btn {
       border-radius: 12px;
       min-height: 44px;
@@ -332,11 +333,15 @@
     .output-panel.active { display: block; }
     .output-panel iframe {
       width: 100%;
-      height: 260px;
+      height: 360px;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: #fff;
       margin-top: 8px;
+    }
+    .output-panel iframe.js-frame {
+      height: 120px;
+      background: #0b1424;
     }
     .log-line { margin: 4px 0; white-space: pre-wrap; word-break: break-word; }
     .log-err { color: var(--danger); }
@@ -382,21 +387,281 @@
     .audit-table th { color: var(--text-secondary); background: var(--surface-header); position: sticky; top: 0; }
     .audit-wrap { max-height: 280px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
 
+    /* Mandatory Google Login Gate */
+    .auth-gate {
+      min-height: calc(100vh - 72px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 4px;
+    }
+    .auth-gate-card {
+      width: 100%;
+      max-width: 560px;
+      background: linear-gradient(160deg, rgba(26, 35, 51, 0.96), rgba(15, 24, 41, 0.98));
+      border: 1px solid rgba(96, 207, 255, 0.38);
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(167, 139, 250, 0.14);
+    }
+    .gate-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .gate-brand h1 {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      line-height: 1.1;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gate-brand small { color: var(--text-secondary); font-family: var(--font-mono); font-size: 0.74rem; }
+    .gate-desc { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.55; }
+    .gate-returning {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: rgba(96, 207, 255, 0.08);
+      border: 1px solid rgba(96, 207, 255, 0.32);
+      margin-bottom: 14px;
+    }
+    .gate-returning img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid var(--primary); }
+    .gate-returning-meta { min-width: 0; flex: 1; }
+    .gate-returning-email { font-weight: 700; font-size: 0.88rem; color: var(--text); word-break: break-word; }
+    .gate-returning-sub { font-size: 0.74rem; color: var(--text-secondary); }
+    .origin-copy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--primary);
+      word-break: break-all;
+    }
+    .gate-guide {
+      background: rgba(11, 20, 36, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      margin-bottom: 16px;
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+    }
+    .gate-guide summary { cursor: pointer; font-weight: 600; color: var(--text); }
+    .gate-guide ol { margin: 8px 0 2px 18px; line-height: 1.55; }
+    .gate-actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .gate-actions button { width: 100%; min-height: 46px; font-size: 0.92rem; }
+    .gate-status {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-code);
+      color: var(--text-secondary);
+    }
+    .gate-status.show { display: block; }
+    .gate-status.ok { border-color: rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.12); color: var(--success); }
+    .gate-status.err { border-color: rgba(251, 113, 133, 0.55); background: rgba(251, 113, 133, 0.12); color: var(--danger); }
+    .gate-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .gate-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(11, 20, 36, 0.55);
+      border: 1px solid var(--border);
+    }
+    .gate-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--text-muted);
+    }
+    .gate-step.active { border-color: rgba(96, 207, 255, 0.5); color: var(--primary); }
+    .gate-step.active .gate-dot { background: var(--primary); box-shadow: 0 0 8px rgba(96, 207, 255, 0.7); }
+    .gate-step.done { border-color: rgba(52, 211, 153, 0.45); color: var(--success); }
+    .gate-step.done .gate-dot { background: var(--success); }
+    .gate-step.err { border-color: rgba(251, 113, 133, 0.45); color: var(--danger); }
+    .gate-step.err .gate-dot { background: var(--danger); }
+    .gate-step-label { font-weight: 600; min-width: 108px; }
+    .gate-step-detail { color: inherit; opacity: 0.9; font-family: var(--font-mono); font-size: 0.73rem; }
+
+    /* Unified 4-service Sync Hub Strip */
+    .sync-hub-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .sync-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-align: left;
+      white-space: normal;
+      justify-content: flex-start;
+    }
+    .sync-pill .pill-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--warning);
+    }
+    .sync-pill.connected { border-color: rgba(52, 211, 153, 0.5); color: var(--text); }
+    .sync-pill.connected .pill-dot { background: var(--success); box-shadow: 0 0 8px rgba(52, 211, 153, 0.65); }
+    .sync-pill.warn .pill-dot { background: var(--warning); }
+    .sync-pill.off .pill-dot { background: var(--text-muted); }
+    .sync-pill small { display: block; font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); font-weight: 500; }
+    .sync-pill.connected small { color: var(--success); }
+
+    /* Direct Sheet URL Connect Row */
+    .inline-connect-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      margin-bottom: 12px;
+    }
+    .inline-connect-row input { margin-bottom: 0; flex: 1; }
+    .inline-connect-row button { flex-shrink: 0; min-height: 46px; }
+
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      background: rgba(167, 139, 250, 0.16);
+      border: 1px solid rgba(167, 139, 250, 0.55);
+      color: var(--secondary);
+    }
+    .preview-note {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: rgba(15, 24, 41, 0.9);
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
     @media (max-width: 680px) {
       .kpi-grid { grid-template-columns: 1fr; }
-      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .tabs, .tabs.has-admin { grid-template-columns: repeat(2, 1fr); }
+      .sync-hub-pills { grid-template-columns: repeat(2, 1fr); }
+      .inline-connect-row { flex-direction: column; }
       textarea.code-editor { min-height: 260px; }
     }
   </style>
 </head>
 <body>
-<div class="container">
+
+<!-- MANDATORY GOOGLE LOGIN GATE -->
+<div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="auth-gate-card">
+    <div class="gate-brand">
+      <div class="brand-mark">ST</div>
+      <div>
+        <h1 id="gateTitle">STDC</h1>
+        <small>v1.4.2 · Google ↔ Drive ↔ Sheets ↔ GitHub</small>
+      </div>
+    </div>
+    <p class="gate-desc">
+      Sebelum membuka web database, Anda <strong>wajib login dengan akun Google</strong>. Setelah masuk, sistem otomatis memindai Google Drive, menghubungkan Spreadsheet akun Anda, dan menyinkronkan seluruh data secara permanen. Beda akun Google, beda database.
+    </p>
+
+    <div id="gateReturningCard" class="gate-returning">
+      <img id="gateReturningAvatar" alt="Foto akun Google sebelumnya" />
+      <div class="gate-returning-meta">
+        <div id="gateReturningEmail" class="gate-returning-email">Akun Google</div>
+        <div class="gate-returning-sub">Sesi sebelumnya terdeteksi — hubungkan ulang akses Drive &amp; Sheets (token hanya di RAM).</div>
+      </div>
+    </div>
+
+    <label class="field-label" for="gateClientIdInput">Google OAuth Web Client ID (Google Cloud Console)</label>
+    <input type="text" id="gateClientIdInput" placeholder="1234567890-xxxx.apps.googleusercontent.com" />
+
+    <div class="origin-copy-row">
+      <span id="gateOriginText">Memuat origin...</span>
+      <button type="button" class="btn-ghost btn-sm" onclick="copyCurrentOrigin()">Salin Origin</button>
+    </div>
+
+    <details class="gate-guide">
+      <summary>Panduan Singkat Menghubungkan Google OAuth (3 Langkah)</summary>
+      <ol>
+        <li>Buka <strong>Google Cloud Console → APIs &amp; Services</strong> lalu aktifkan <strong>Google Drive API</strong> dan <strong>Google Sheets API</strong>.</li>
+        <li>Pada menu <strong>Credentials → OAuth 2.0 Client IDs (Web)</strong>, tambahkan origin di atas ke <em>Authorized JavaScript origins</em>.</li>
+        <li>Tempel <strong>Client ID</strong> ke kolom di atas lalu tekan tombol login di bawah.</li>
+      </ol>
+    </details>
+
+    <div class="gate-actions">
+      <button type="button" id="gateLoginBtn" class="btn-primary" onclick="loginWithGoogle()">Masuk dengan Google (Drive &amp; Sheets)</button>
+      <button type="button" id="gateSwitchBtn" class="btn-ghost" onclick="switchGoogleAccount()">Ganti Akun Google</button>
+    </div>
+
+    <div id="gateStatusMsg" class="gate-status" role="status" aria-live="polite"></div>
+
+    <div class="gate-checklist" aria-label="Status Koneksi Otomatis">
+      <div id="stepGoogle" class="gate-step">
+        <span class="gate-dot"></span>
+        <span class="gate-step-label">1. Akun Google</span>
+        <span id="stepGoogleText" class="gate-step-detail">Menunggu login</span>
+      </div>
+      <div id="stepDrive" class="gate-step">
+        <span class="gate-dot"></span>
+        <span class="gate-step-label">2. Google Drive</span>
+        <span id="stepDriveText" class="gate-step-detail">Terkunci</span>
+      </div>
+      <div id="stepSheets" class="gate-step">
+        <span class="gate-dot"></span>
+        <span class="gate-step-label">3. Sheets &amp; Data</span>
+        <span id="stepSheetsText" class="gate-step-detail">Terkunci</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP SHELL (LOCKED UNTIL GOOGLE LOGIN + OAUTH TOKEN ACTIVE) -->
+<div id="appShell" class="container" style="display:none;">
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark">ST</div>
       <div>
         <h1>STDC</h1>
-        <small>v1.4.0 · Permanent Sync: Sheet ↔ Drive ↔ GitHub ↔ HTML</small>
+        <small>v1.5.0 · Sharded Sync: Google ↔ Drive ↔ Sheet ↔ Admin DB</small>
       </div>
     </div>
     <div class="topbar-actions">
@@ -415,24 +680,44 @@
 
   <div id="accountBanner" class="account-banner">
     <div>
-      <strong id="bannerTitle">Mode Lokal (Belum Login Google)</strong>
+      <strong id="bannerTitle">Akun Google Terhubung</strong>
       <div id="bannerDesc" style="font-size:0.78rem;color:var(--text-secondary);">
-        Login dengan Google untuk memuat otomatis semua data Google Drive &amp; Spreadsheet. Data tersimpan permanen di Sheet &amp; backup Drive kecuali dihapus manual. Beda akun Google, beda data.
+        Seluruh data tersinkron permanen antara Google Drive, Spreadsheet, dan HTML kecuali dihapus manual. Beda akun Google, beda data.
       </div>
     </div>
     <div class="row-actions">
-      <button class="btn-success btn-sm" id="bannerCreateSheetBtn" onclick="createSpreadsheetAuto()" style="display:none;">+ Buat Spreadsheet Otomatis</button>
-      <button class="btn-ghost btn-sm" onclick="switchTab('sheets')">Atur Drive &amp; OAuth</button>
+      <button class="btn-success btn-sm" id="bannerCreateSheetBtn" onclick="createSpreadsheetAuto()">+ Buat Spreadsheet Otomatis</button>
+      <button class="btn-ghost btn-sm" onclick="switchTab('sheets')">Hubungkan Sheet &amp; Sync</button>
     </div>
+  </div>
+
+  <div class="sync-hub-pills" aria-label="Status Koneksi Sinkronisasi">
+    <button type="button" id="pillGoogle" class="sync-pill off" onclick="switchTab('sheets')">
+      <span class="pill-dot"></span>
+      <span>Google<small id="pillGoogleSub">Terkunci</small></span>
+    </button>
+    <button type="button" id="pillDrive" class="sync-pill off" onclick="switchTab('sheets')">
+      <span class="pill-dot"></span>
+      <span>Drive<small id="pillDriveSub">0 file</small></span>
+    </button>
+    <button type="button" id="pillSheets" class="sync-pill warn" onclick="switchTab('sheets')">
+      <span class="pill-dot"></span>
+      <span>Sheets<small id="pillSheetsSub">Belum terhubung</small></span>
+    </button>
+    <button type="button" id="pillGitHub" class="sync-pill off" onclick="switchTab('sheets')">
+      <span class="pill-dot"></span>
+      <span>GitHub<small id="pillGitHubSub">Opsional</small></span>
+    </button>
   </div>
 
   <div id="statusBar" class="status-bar" role="status" aria-live="polite"></div>
 
-  <nav class="tabs" aria-label="Navigasi Utama">
+  <nav id="mainTabsNav" class="tabs" aria-label="Navigasi Utama">
     <button class="tab-btn active" data-tab="vault" onclick="switchTab('vault')">Vault</button>
     <button class="tab-btn" data-tab="editor" onclick="switchTab('editor')">Editor</button>
     <button class="tab-btn" data-tab="runner" onclick="switchTab('runner')">Runner</button>
     <button class="tab-btn" data-tab="sheets" onclick="switchTab('sheets')">Drive &amp; Sheets</button>
+    <button id="tabBtnAdmin" class="tab-btn" data-tab="admin" onclick="switchTab('admin')" style="display:none;">Admin DB</button>
   </nav>
 
   <!-- TAB: VAULT -->
@@ -455,7 +740,7 @@
       </div>
     </div>
 
-    <input type="search" id="searchInput" class="search-input" placeholder="Cari judul atau bahasa snippet..." oninput="resetAndRender()" />
+    <input type="search" id="searchInput" class="search-input" placeholder="Cari judul atau bahasa snippet..." oninput="debouncedSearchRender()" />
 
     <div class="chips" id="langFilterChips">
       <button class="chip active" data-lang="" onclick="setLangFilter('')">Semua</button>
@@ -570,6 +855,26 @@
 
     <div class="card">
       <div class="card-title">
+        <span>Hubungkan Langsung ke Google Drive Sheet (Di Dalam Web)</span>
+        <span class="badge" id="directSheetBadge">Auto-Discover</span>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:12px;">
+        Tempel <strong>URL Google Spreadsheet</strong> atau <strong>Spreadsheet ID</strong> apa saja untuk langsung menghubungkan &amp; menggabungkan data secara permanen dengan Drive backup, atau buat Spreadsheet baru dengan nama pilihan Anda.
+      </p>
+      <label class="field-label" for="manualSheetUrlInput">URL atau ID Google Spreadsheet</label>
+      <div class="inline-connect-row">
+        <input type="text" id="manualSheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/1AbC.../edit atau ID Sheet" />
+        <button type="button" class="btn-primary" onclick="connectSheetByUrlOrId()">Hubungkan Sheet Ini</button>
+      </div>
+      <label class="field-label" for="customSheetTitleInput">Nama Spreadsheet Baru (Opsional)</label>
+      <div class="inline-connect-row">
+        <input type="text" id="customSheetTitleInput" maxlength="100" placeholder="Contoh: STDC Database Kerja" />
+        <button type="button" class="btn-success" onclick="createSpreadsheetAuto()">Buat &amp; Hubungkan</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
         <span>Sinkronisasi Otomatis GitHub (Contents API)</span>
         <span class="badge" id="githubStatusBadge">Belum Aktif</span>
       </div>
@@ -615,13 +920,13 @@
 
     <div class="card">
       <div class="card-title">
-        <span>Mode Opsional: Backend Google Apps Script (Code.gs v1.4.0)</span>
+        <span>Mode Opsional: Backend Google Apps Script (Code.gs v1.5.0 · Admin Sharded)</span>
         <div class="row-actions">
           <button class="btn-primary btn-sm" onclick="copyBackendScript()">Salin Code.gs</button>
           <button class="btn-ghost btn-sm" onclick="toggleScriptPreview()">Lihat / Tutup</button>
         </div>
       </div>
-      <label class="field-label" for="scriptUrlInput">URL Web App Google Apps Script (Opsional jika tidak memakai OAuth Client ID)</label>
+      <label class="field-label" for="scriptUrlInput">URL Web App Google Apps Script (Wajib untuk direktori multi-pengguna &amp; verifikasi Admin)</label>
       <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
       <div class="row-actions" style="margin-bottom:10px;">
         <button class="btn-ghost btn-sm" onclick="initAppsScriptSheet()">Auto-Hubungkan via Apps Script</button>
@@ -650,6 +955,75 @@
       </div>
     </div>
   </section>
+
+  <!-- TAB: ADMIN MASTER DATABASE (gogor11112@gmail.com only; server-verified in Code.gs & firestore.rules) -->
+  <section id="tab-admin" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Master Database Admin <span class="admin-badge">gogor11112@gmail.com</span></span>
+        <span class="badge" id="adminMasterBadge">Belum Aktif</span>
+      </div>
+      <p style="font-size:0.83rem;color:var(--text-secondary);margin-bottom:14px;">
+        Arsitektur <strong>Sharded (Ringan &amp; Skalabel)</strong>: setiap pengguna menyimpan data di shard Spreadsheet/Drive masing-masing, sementara akun Admin menyimpan indeks terpusat <code>STDC Master Admin Database</code> (tab <code>Users_Index</code>). Semua aksi Admin diverifikasi token Google di sisi server (<code>Code.gs v1.5.0</code>) dan tidak pernah mempercayai flag lokal.
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Pengguna Terdaftar</div>
+          <div class="kpi-value" id="adminKpiUsers">0</div>
+          <div class="kpi-sub">Indeks Master DB</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Snippet Global</div>
+          <div class="kpi-value" id="adminKpiSnippets" style="color:var(--success);">0</div>
+          <div class="kpi-sub">Lintas seluruh shard</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Ukuran Global</div>
+          <div class="kpi-value" id="adminKpiBytes" style="color:var(--secondary);">0 B</div>
+          <div class="kpi-sub">Ringan · paginated</div>
+        </div>
+      </div>
+      <div class="row-actions" style="margin-bottom:12px;">
+        <button type="button" class="btn-primary" onclick="adminInitMaster()">Buat / Hubungkan Master DB</button>
+        <button type="button" class="btn-success" onclick="adminLoadUsers(0)">Muat Daftar Pengguna</button>
+        <a id="adminOpenMasterLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none;">
+          <button type="button" class="btn-download">Buka Master Sheet</button>
+        </a>
+      </div>
+      <input type="search" id="adminSearchInput" class="search-input" placeholder="Cari email, nama, atau ID pengguna..." oninput="debouncedAdminSearch()" />
+      <div class="audit-wrap" style="max-height:360px;">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Email / Nama</th>
+              <th>Snippet</th>
+              <th>Ukuran</th>
+              <th>Sinkron Terakhir</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adminUsersBody">
+            <tr><td colspan="5" style="color:var(--text-muted);">Klik "Buat / Hubungkan Master DB" atau "Muat Daftar Pengguna" (wajib isi URL Web App Code.gs v1.5.0 di tab Drive &amp; Sheets).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="row-actions" style="margin-top:10px;justify-content:space-between;">
+        <span id="adminPageInfo" style="font-size:0.76rem;color:var(--text-muted);font-family:var(--font-mono);">Halaman 1</span>
+        <div class="row-actions">
+          <button type="button" class="btn-ghost btn-sm" id="adminPrevBtn" onclick="adminChangePage(-1)" disabled>Sebelumnya</button>
+          <button type="button" class="btn-ghost btn-sm" id="adminNextBtn" onclick="adminChangePage(1)" disabled>Berikutnya</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="adminInspectCard" style="display:none;">
+      <div class="card-title">
+        <span id="adminInspectTitle">Pratinjau Data Pengguna</span>
+        <button type="button" class="btn-ghost btn-sm" onclick="closeAdminInspect()">Tutup</button>
+      </div>
+      <div id="adminInspectList" class="drive-list"></div>
+    </div>
+  </section>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
@@ -657,7 +1031,8 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v1.4.0';
+  const APP_VERSION = 'v1.5.0';
+  const ADMIN_EMAIL = 'gogor11112@gmail.com';
   const DB_NAME = 'STDC_DB_v2';
   const STORE_NAME = 'snippets';
   const LEGACY_DB_NAME = 'DevVaultDB_v1';
@@ -673,182 +1048,168 @@
   ].join(' ');
   const HEADERS = ['id','user_id','title','language','code','size_bytes','sync_version','updated_at','created_at'];
   const LOG_HEADERS = ['timestamp','user_id','action','status','detail'];
-  const PRISM_SAFE_LIMIT = 200000;
+  const PRISM_SAFE_LIMIT = 40000;
+  const PREVIEW_CHAR_LIMIT = 1800;
   const SHEETS_CELL_SAFE_CHARS = 49000;
-  const PAGE_SIZE = 25;
+  const PAGE_SIZE = 20;
+  const ADMIN_PAGE_SIZE = 25;
 
-  const BACKEND_CODE_GS = `// STDC · Full Auto Google Drive & Google Sheets Backend (v1.4.0)
-const APP_VERSION = 'v1.4.0';
+  const BACKEND_CODE_GS = `// STDC · Scalable Sharded Backend & Master Admin DB (v1.5.0)
+// Deploy di https://script.google.com (login sebagai gogor11112@gmail.com) -> Execute as: Me -> Access: Anyone
+const APP_VERSION = 'v1.5.0';
+const DEFAULT_ADMIN_EMAIL = 'gogor11112@gmail.com';
 const DEFAULT_SHEET_NAME = 'STDC_Snippets';
 const LEGACY_SHEET_NAME = 'DevVault_Snippets';
 const LOG_SHEET_NAME = 'Sync_Logs';
+const MASTER_TITLE = 'STDC Master Admin Database';
+const MASTER_INDEX_TAB = 'Users_Index';
 const SPREADSHEET_TITLE = 'STDC Database';
-const LEGACY_SPREADSHEET_TITLE = 'DevVault Pro Database';
+const CACHE_TTL_SEC = 360;
 const HEADERS = ['id','user_id','title','language','code','size_bytes','sync_version','updated_at','created_at'];
+const MASTER_HEADERS = ['user_id','email','display_name','spreadsheet_id','spreadsheet_url','drive_backup_id','snippet_count','storage_bytes','last_sync_at','created_at'];
 const LOG_HEADERS = ['timestamp','user_id','action','status','detail'];
 const ALLOWED_LANGUAGES = ['javascript','python','cpp','html','css'];
-
-function jsonResponse(payload) {
-  return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON);
-}
-function userPropKey(uid) { return 'STDC_SHEET_ID_' + String(uid || '').replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 64); }
-function driveBackupName(uid) { return 'STDC_Drive_Backup_' + (String(uid || 'default').replace(/[^a-zA-Z0-9_\\-]/g, '_').slice(0, 24) || 'default') + '.json'; }
-function upsertDriveBackup(uid, items) {
-  try {
-    const name = driveBackupName(uid), payload = JSON.stringify(Array.isArray(items) ? items : [], null, 2);
-    const it = DriveApp.getFilesByName(name);
-    while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) { f.setContent(payload); return f.getId(); } }
-    return DriveApp.createFile(name, payload, MimeType.PLAIN_TEXT).getId();
-  } catch (_) { return ''; }
-}
-function readDriveBackup(uid) {
-  try {
-    const it = DriveApp.getFilesByName(driveBackupName(uid));
-    while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) { const p = JSON.parse(f.getBlob().getDataAsString() || '[]'); return Array.isArray(p) ? p : []; } }
-  } catch (_) {}
-  return [];
-}
-function listDriveFiles() {
-  const out = [];
-  try {
-    const it = DriveApp.getFilesByType(MimeType.GOOGLE_SHEETS);
-    let n = 0;
-    while (it.hasNext() && n < 40) {
-      const f = it.next();
-      if (!f.isTrashed()) { out.push({ id: f.getId(), name: f.getName(), mimeType: f.getMimeType(), modifiedTime: f.getLastUpdated().toISOString(), sizeBytes: f.getSize(), webViewLink: f.getUrl() }); n++; }
-    }
-  } catch (_) {}
-  return out;
-}
-function getOrCreateSpreadsheet(userId, preferredId, customTitle) {
-  const props = PropertiesService.getScriptProperties();
-  if (!customTitle) {
-    const ids = [preferredId, props.getProperty(userPropKey(userId)) || ''].filter(Boolean);
-    for (let i = 0; i < ids.length; i++) {
-      try { const ss = SpreadsheetApp.openById(ids[i]); props.setProperty(userPropKey(userId), ss.getId()); return { ss, created: false, matchedExisting: true }; } catch (_) {}
-    }
-    try {
-      const names = [SPREADSHEET_TITLE + ' - ' + userId.slice(0, 24), SPREADSHEET_TITLE, LEGACY_SPREADSHEET_TITLE];
-      for (let t = 0; t < names.length; t++) {
-        const it = DriveApp.getFilesByName(names[t]);
-        while (it.hasNext()) {
-          const f = it.next();
-          if (!f.isTrashed() && f.getMimeType() === MimeType.GOOGLE_SHEETS) {
-            const ss = SpreadsheetApp.openById(f.getId());
-            props.setProperty(userPropKey(userId), ss.getId());
-            return { ss, created: false, matchedExisting: true };
-          }
-        }
-      }
-    } catch (_) {}
+function jsonResponse(p){return ContentService.createTextOutput(JSON.stringify(p)).setMimeType(ContentService.MimeType.JSON);}
+function getAdminEmail(){try{const p=String(PropertiesService.getScriptProperties().getProperty('ADMIN_EMAIL')||'').trim();if(p)return p.toLowerCase();}catch(_){}return DEFAULT_ADMIN_EMAIL;}
+function safeHttpsUrl(u){const s=String(u||'').trim();return s.indexOf('https://')===0?s:'';}
+function safeCell(v){const s=String(v==null?'':v);return /^[=+\\-@\\t\\r]/.test(s)?"'"+s:s;}
+function restoreCell(v){const s=String(v==null?'':v);return (s.length>1&&s[0]==="'"&&/^[=+\\-@\\t\\r]/.test(s[1]))?s.slice(1):s;}
+function cacheGet(k){try{return CacheService.getScriptCache().get(k)||'';}catch(_){return '';}}
+function cachePut(k,v){try{if(v)CacheService.getScriptCache().put(k,String(v),CACHE_TTL_SEC);}catch(_){}}
+function userPropKey(uid){return 'STDC_SHEET_ID_'+String(uid||'').replace(/[^a-zA-Z0-9_]/g,'_').slice(0,64);}
+function driveBackupName(uid){return 'STDC_Drive_Backup_'+(String(uid||'default').replace(/[^a-zA-Z0-9_\\-]/g,'_').slice(0,24)||'default')+'.json';}
+function verifyIdentity(body,requireAdmin){
+  const adminEmail=getAdminEmail();
+  const at=String(body.accessToken||'').trim(), it=String(body.idToken||'').trim();
+  const allowed=String(PropertiesService.getScriptProperties().getProperty('ALLOWED_CLIENT_ID')||'').trim();
+  if(at){
+    const r=UrlFetchApp.fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+at},muteHttpExceptions:true});
+    if(r.getResponseCode()!==200)return {ok:false,error:'accessToken Google tidak valid.'};
+    const p=JSON.parse(r.getContentText()||'{}'), em=String(p.email||'').trim().toLowerCase();
+    if(!p.sub)return {ok:false,error:'Profil Google tidak memiliki sub.'};
+    return {ok:true,userId:String(p.sub),email:em,name:String(p.name||'').slice(0,120),isAdmin:Boolean(p.email_verified&&em===adminEmail)};
   }
-  const title = String(customTitle || (SPREADSHEET_TITLE + ' - ' + userId.slice(0, 12))).slice(0, 120);
-  const created = SpreadsheetApp.create(title);
-  props.setProperty(userPropKey(userId), created.getId());
-  return { ss: created, created: true, matchedExisting: false };
+  if(it){
+    const r=UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token='+encodeURIComponent(it),{muteHttpExceptions:true});
+    if(r.getResponseCode()!==200)return {ok:false,error:'idToken Google tidak valid.'};
+    const c=JSON.parse(r.getContentText()||'{}'), em=String(c.email||'').trim().toLowerCase();
+    if(allowed&&c.aud!==allowed)return {ok:false,error:'Audience tidak cocok.'};
+    const sub=String(c.user_id||c.sub||'');if(!sub)return {ok:false,error:'idToken tanpa sub.'};
+    const ver=String(c.email_verified)==='true'||c.email_verified===true;
+    return {ok:true,userId:sub,email:em,name:String(c.name||'').slice(0,120),isAdmin:Boolean(ver&&em===adminEmail)};
+  }
+  if(requireAdmin)return {ok:false,error:'Akses Admin wajib menyertakan token Google terverifikasi.'};
+  if(allowed)return {ok:false,error:'Token Google wajib disertakan.'};
+  const uid=String(body.userId||'').trim();
+  return uid?{ok:true,userId:uid,email:String(body.email||'').toLowerCase(),name:String(body.displayName||'').slice(0,120),isAdmin:false}:{ok:false,error:'userId wajib diisi.'};
 }
-function ensureSheet(ss, name, headers) {
-  let sheet = ss.getSheetByName(name);
-  if (!sheet && name === DEFAULT_SHEET_NAME) sheet = ss.getSheetByName(LEGACY_SHEET_NAME);
-  if (!sheet) {
-    const first = ss.getSheets()[0];
-    if (name === DEFAULT_SHEET_NAME && first && first.getLastRow() === 0 && first.getName() === 'Sheet1') { first.setName(name); sheet = first; }
-    else sheet = ss.insertSheet(name);
+function ensureSheet(ss,name,headers){
+  const clean=String(name||DEFAULT_SHEET_NAME).replace(/[\\[\\]*?\\/\\\\:]/g,'_').trim().slice(0,64)||DEFAULT_SHEET_NAME;
+  let sh=ss.getSheetByName(clean);
+  if(!sh&&clean===DEFAULT_SHEET_NAME)sh=ss.getSheetByName(LEGACY_SHEET_NAME);
+  if(!sh){
+    const f=ss.getSheets()[0];
+    if((clean===DEFAULT_SHEET_NAME||clean===MASTER_INDEX_TAB)&&f&&f.getLastRow()===0&&f.getName()==='Sheet1'){f.setName(clean);sh=f;}
+    else sh=ss.insertSheet(clean);
   }
-  if (sheet.getLastRow() === 0) {
-    sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setBackground('#0B1121').setFontColor('#60CFFF').setFontWeight('bold');
-    sheet.setFrozenRows(1);
-    sheet.getRange(1, 1, sheet.getMaxRows(), headers.length).setNumberFormat('@');
-  }
-  return sheet;
+  if(sh.getLastRow()===0){sh.getRange(1,1,1,headers.length).setValues([headers]).setBackground('#0B1121').setFontColor('#60CFFF').setFontWeight('bold');sh.setFrozenRows(1);}
+  return sh;
 }
-function safeCell(v) { const s = String(v == null ? '' : v); return /^[=+\\-@\\t\\r]/.test(s) ? "'" + s : s; }
-function restoreCell(v) { const s = String(v == null ? '' : v); return (s.length > 1 && s[0] === "'" && /^[=+\\-@\\t\\r]/.test(s[1])) ? s.slice(1) : s; }
-function readUserRows(sheet, userId) {
-  const vals = sheet.getDataRange().getValues(), out = [];
-  for (let i = 1; i < vals.length; i++) {
-    const owner = String(vals[i][1] || '').trim();
-    if (vals[i][0] && (owner === userId || owner === '')) {
-      out.push({ id: String(vals[i][0]), userId, title: restoreCell(vals[i][2]), language: String(vals[i][3] || 'javascript'), code: restoreCell(vals[i][4]), sizeBytes: Number(vals[i][5]) || 0, syncVersion: Math.max(1, Number(vals[i][6]) || 1), updatedAt: String(vals[i][7] || '') });
-    }
-  }
-  return out;
+function getOrCreateMaster(){
+  const props=PropertiesService.getScriptProperties(), cid=cacheGet('STDC_MASTER_ID')||props.getProperty('STDC_MASTER_SHEET_ID')||'';
+  if(cid){try{const ss=SpreadsheetApp.openById(cid);cachePut('STDC_MASTER_ID',ss.getId());return ss;}catch(_){}}
+  try{const it=DriveApp.getFilesByName(MASTER_TITLE);while(it.hasNext()){const f=it.next();if(!f.isTrashed()&&f.getMimeType()===MimeType.GOOGLE_SHEETS){const ss=SpreadsheetApp.openById(f.getId());props.setProperty('STDC_MASTER_SHEET_ID',ss.getId());cachePut('STDC_MASTER_ID',ss.getId());return ss;}}}catch(_){}
+  const c=SpreadsheetApp.create(MASTER_TITLE);ensureSheet(c,MASTER_INDEX_TAB,MASTER_HEADERS);props.setProperty('STDC_MASTER_SHEET_ID',c.getId());cachePut('STDC_MASTER_ID',c.getId());return c;
 }
-function doGet() { return jsonResponse({ ok: true, service: 'STDC Drive & Sheets Backend', version: APP_VERSION }); }
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
-  try {
-    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    const action = String(body.action || '');
-    const userId = String(body.userId || '').trim();
-    if (!userId) return jsonResponse({ ok: false, error: 'userId wajib diisi' });
-    if (action === 'list_drive') return jsonResponse({ ok: true, driveFiles: listDriveFiles() });
-    const resolved = getOrCreateSpreadsheet(userId, String(body.spreadsheetId || ''), action === 'create_spreadsheet' ? String(body.title || '') : '');
-    const ss = resolved.ss;
-    const sheetName = String(body.sheetName || DEFAULT_SHEET_NAME).trim().slice(0, 64);
-    const sheet = ensureSheet(ss, sheetName, HEADERS);
-    const logSheet = ensureSheet(ss, LOG_SHEET_NAME, LOG_HEADERS);
-    if (action === 'init_sheet' || action === 'auto_discover_and_init' || action === 'create_spreadsheet') {
-      const sheetSnippets = readUserRows(sheet, userId), backupSnippets = readDriveBackup(userId), map = {};
-      sheetSnippets.forEach(s => { map[s.id] = s; });
-      backupSnippets.forEach(b => { if (!b || !b.id) return; const p = map[b.id]; if (!p || (Number(b.syncVersion) || 1) > (Number(p.syncVersion) || 1)) map[b.id] = b; });
-      const snippets = Object.values(map);
-      const msg = resolved.created ? 'Spreadsheet baru & backup Drive permanen siap.' : 'Spreadsheet lama terhubung otomatis.';
-      logSheet.appendRow([new Date().toISOString(), userId, 'SHEET_INIT', 'SUCCESS', msg]);
-      return jsonResponse({ ok: true, created: resolved.created, matchedExisting: resolved.matchedExisting, spreadsheetId: ss.getId(), spreadsheetUrl: ss.getUrl(), sheetName: sheet.getName(), rowCount: snippets.length, snippets, driveFiles: listDriveFiles(), message: msg });
+function upsertMasterUser(rec){
+  try{
+    const ms=getOrCreateMaster(), sh=ensureSheet(ms,MASTER_INDEX_TAB,MASTER_HEADERS), lr=sh.getLastRow(), now=new Date().toISOString();
+    let ri=-1, ca=now;
+    if(lr>1){const m=sh.getRange(2,1,lr-1,1).createTextFinder(rec.userId).matchEntireCell(true).findNext();if(m){ri=m.getRow();ca=String(sh.getRange(ri,10).getValue()||now);}}
+    const row=[rec.userId,safeCell(rec.email||''),safeCell(rec.displayName||''),rec.spreadsheetId||'',safeHttpsUrl(rec.spreadsheetUrl),rec.driveBackupId||'',Math.max(0,Number(rec.snippetCount)||0),Math.max(0,Number(rec.storageBytes)||0),now,ca];
+    if(ri>0)sh.getRange(ri,1,1,MASTER_HEADERS.length).setValues([row]);else sh.appendRow(row);
+    return ms.getId();
+  }catch(_){return '';}
+}
+function listMasterUsers(off,lim,q){
+  const ms=getOrCreateMaster(), sh=ensureSheet(ms,MASTER_INDEX_TAB,MASTER_HEADERS), lr=sh.getLastRow(), out=[], query=String(q||'').toLowerCase();
+  let ts=0, tb=0;
+  if(lr>1){sh.getRange(2,1,lr-1,MASTER_HEADERS.length).getValues().forEach(r=>{
+    const uid=String(r[0]||'');if(!uid)return;
+    const em=restoreCell(r[1]), dn=restoreCell(r[2]), sc=Number(r[6])||0, sb=Number(r[7])||0;
+    ts+=sc;tb+=sb;
+    if(query&&uid.toLowerCase().indexOf(query)<0&&em.toLowerCase().indexOf(query)<0&&dn.toLowerCase().indexOf(query)<0)return;
+    out.push({userId:uid,email:em,displayName:dn,spreadsheetId:String(r[3]||''),spreadsheetUrl:safeHttpsUrl(r[4]),driveBackupId:String(r[5]||''),snippetCount:sc,storageBytes:sb,lastSyncAt:String(r[8]||''),createdAt:String(r[9]||'')});
+  });}
+  out.sort((a,b)=>(Date.parse(b.lastSyncAt)||0)-(Date.parse(a.lastSyncAt)||0));
+  const so=Math.max(0,Number(off)||0), sl=Math.min(100,Math.max(1,Number(lim)||25));
+  return {masterSpreadsheetId:ms.getId(),masterSpreadsheetUrl:ms.getUrl(),totalUsers:Math.max(0,lr-1),matchedUsers:out.length,totalSnippets:ts,totalBytes:tb,users:out.slice(so,so+sl),offset:so,limit:sl};
+}
+function getOrCreateUserSheet(uid,pref,custom){
+  const props=PropertiesService.getScriptProperties(), ck='STDC_SS_'+uid.slice(0,48);
+  if(!custom){const ids=[pref,cacheGet(ck),props.getProperty(userPropKey(uid))||''].filter(Boolean);for(let i=0;i<ids.length;i++){try{const ss=SpreadsheetApp.openById(ids[i]);props.setProperty(userPropKey(uid),ss.getId());cachePut(ck,ss.getId());return {ss,created:false};}catch(_){}}}
+  const ss=SpreadsheetApp.create(String(custom||(SPREADSHEET_TITLE+' - '+uid.slice(0,16))).slice(0,120));
+  props.setProperty(userPropKey(uid),ss.getId());cachePut(ck,ss.getId());return {ss,created:true};
+}
+function upsertDriveBackup(uid,items){try{const n=driveBackupName(uid),p=JSON.stringify(items||[]),it=DriveApp.getFilesByName(n);while(it.hasNext()){const f=it.next();if(!f.isTrashed()){f.setContent(p);return f.getId();}}return DriveApp.createFile(n,p,MimeType.PLAIN_TEXT).getId();}catch(_){return '';}}
+function readDriveBackup(uid){try{const it=DriveApp.getFilesByName(driveBackupName(uid));while(it.hasNext()){const f=it.next();if(!f.isTrashed()){const p=JSON.parse(f.getBlob().getDataAsString()||'[]');return Array.isArray(p)?p:[];}}}catch(_){}return [];}
+function collectUser(sh,uid,q,off,lim){
+  const lr=sh.getLastRow();if(lr<=1)return {items:[],total:0,totalBytes:0};
+  const vals=sh.getRange(2,1,lr-1,HEADERS.length).getValues(), out=[], query=String(q||'').toLowerCase();let tb=0;
+  vals.forEach(r=>{if(!r[0])return;const o=String(r[1]||'').trim();if(o!==uid&&o!=='')return;const c=restoreCell(r[4]),t=restoreCell(r[2]),l=String(r[3]||'javascript'),sb=Number(r[5])||c.length;tb+=sb;if(query&&t.toLowerCase().indexOf(query)<0&&l.toLowerCase().indexOf(query)<0)return;out.push({id:String(r[0]),userId:uid,title:t,language:l,code:c,sizeBytes:sb,syncVersion:Math.max(1,Number(r[6])||1),updatedAt:String(r[7]||'')});});
+  if(lim==null)return {items:out,total:out.length,totalBytes:tb};
+  const so=Math.max(0,Number(off)||0), sl=Math.min(200,Math.max(1,Number(lim)||50));
+  return {items:out.slice(so,so+sl),total:out.length,totalBytes:tb};
+}
+function doGet(){return jsonResponse({ok:true,service:'STDC Sharded Backend & Master Admin DB',version:APP_VERSION});}
+function doPost(e){
+  let body;try{body=JSON.parse((e&&e.postData&&e.postData.contents)||'{}');}catch(_){return jsonResponse({ok:false,error:'JSON tidak valid'});}
+  const action=String(body.action||'').trim(), isAdminAct=action.indexOf('admin_')===0;
+  const auth=verifyIdentity(body,isAdminAct);if(!auth.ok)return jsonResponse({ok:false,error:auth.error});
+  if(isAdminAct&&!auth.isAdmin)return jsonResponse({ok:false,error:'Hanya akun Admin yang diizinkan.'});
+  const lock=LockService.getScriptLock();try{lock.waitLock(12000);}catch(_){return jsonResponse({ok:false,error:'Server sibuk, coba sebentar lagi.'});}
+  try{
+    if(action==='admin_init_master'||action==='admin_list_users')return jsonResponse({ok:true,isAdmin:true,...listMasterUsers(body.offset,body.limit,body.q)});
+    if(action==='admin_get_user_data'){
+      const tUid=String(body.targetUserId||'');if(!tUid)return jsonResponse({ok:false,error:'targetUserId wajib'});
+      const found=getOrCreateUserSheet(tUid,String(body.targetSpreadsheetId||''),'');
+      const r=collectUser(ensureSheet(found.ss,DEFAULT_SHEET_NAME,HEADERS),tUid,body.q,body.offset||0,body.limit||50);
+      return jsonResponse({ok:true,targetUserId:tUid,spreadsheetId:found.ss.getId(),spreadsheetUrl:found.ss.getUrl(),total:r.total,totalBytes:r.totalBytes,snippets:r.items});
     }
-    if (action === 'list') {
-      const snippets = readUserRows(sheet, userId);
-      return jsonResponse({ ok: true, spreadsheetId: ss.getId(), spreadsheetUrl: ss.getUrl(), sheetName: sheet.getName(), snippets, rowCount: snippets.length });
+    if(action==='register_user_shard'){upsertMasterUser({userId:auth.userId,email:auth.email,displayName:auth.name,spreadsheetId:body.spreadsheetId||'',spreadsheetUrl:body.spreadsheetUrl||'',driveBackupId:body.driveBackupId||'',snippetCount:body.snippetCount||0,storageBytes:body.storageBytes||0});return jsonResponse({ok:true,isAdmin:auth.isAdmin});}
+    const uid=auth.userId, res=getOrCreateUserSheet(uid,String(body.spreadsheetId||''),action==='create_spreadsheet'?String(body.title||''):''), ss=res.ss;
+    const sh=ensureSheet(ss,body.sheetName||DEFAULT_SHEET_NAME,HEADERS);
+    if(action==='init_sheet'||action==='auto_discover_and_init'||action==='create_spreadsheet'){
+      const r=collectUser(sh,uid,'',0,5000), bak=readDriveBackup(uid), map={};
+      r.items.forEach(s=>{map[s.id]=s;});bak.forEach(b=>{if(b&&b.id&&(!map[b.id]||(Number(b.syncVersion)||1)>(Number(map[b.id].syncVersion)||1)))map[b.id]=b;});
+      const list=Object.values(map);upsertMasterUser({userId:uid,email:auth.email,displayName:auth.name,spreadsheetId:ss.getId(),spreadsheetUrl:ss.getUrl(),snippetCount:list.length,storageBytes:r.totalBytes});
+      return jsonResponse({ok:true,isAdmin:auth.isAdmin,spreadsheetId:ss.getId(),spreadsheetUrl:ss.getUrl(),sheetName:sh.getName(),rowCount:list.length,snippets:list,message:'Shard siap & terdaftar di Master Admin.'});
     }
-    if (action === 'upsert') {
-      const it = body.snippet || {}, vals = sheet.getDataRange().getValues();
-      let rowIdx = -1;
-      for (let i = 1; i < vals.length; i++) if (String(vals[i][0]) === String(it.id) && (String(vals[i][1]) === userId || String(vals[i][1]) === '')) { rowIdx = i + 1; break; }
-      const now = new Date().toISOString();
-      const row = [String(it.id), userId, safeCell(it.title), ALLOWED_LANGUAGES.includes(it.language) ? it.language : 'javascript', safeCell(String(it.code || '').slice(0, 49000)), Number(it.sizeBytes) || 0, Number(it.syncVersion) || 1, it.updatedAt || now, rowIdx > 0 ? vals[rowIdx - 1][8] : (it.createdAt || now)];
-      if (rowIdx > 0) sheet.getRange(rowIdx, 1, 1, HEADERS.length).setValues([row]); else sheet.appendRow(row);
-      upsertDriveBackup(userId, readUserRows(sheet, userId));
-      logSheet.appendRow([now, userId, 'SHEET_SYNC_PUSH', 'SUCCESS', 'Upsert permanen ' + it.id]);
-      return jsonResponse({ ok: true, spreadsheetId: ss.getId(), spreadsheetUrl: ss.getUrl(), sheetName: sheet.getName() });
+    if(action==='list'){const r=collectUser(sh,uid,body.q,body.offset,body.limit);return jsonResponse({ok:true,spreadsheetId:ss.getId(),spreadsheetUrl:ss.getUrl(),sheetName:sh.getName(),snippets:r.items,rowCount:r.total,totalBytes:r.totalBytes});}
+    if(action==='upsert'){
+      const it=body.snippet||{}, lr=sh.getLastRow(), now=new Date().toISOString();let ri=-1,ca=now;
+      if(lr>1){const m=sh.getRange(2,1,lr-1,1).createTextFinder(String(it.id)).matchEntireCell(true).findNext();if(m){const rx=m.getRow(),o=String(sh.getRange(rx,2).getValue()||'');if(o===uid||o===''){ri=rx;ca=String(sh.getRange(rx,9).getValue()||now);}}}
+      const row=[String(it.id),uid,safeCell(String(it.title||'').slice(0,160)),ALLOWED_LANGUAGES.includes(it.language)?it.language:'javascript',safeCell(String(it.code||'').slice(0,49000)),Number(it.sizeBytes)||0,Math.max(1,Number(it.syncVersion)||1),it.updatedAt||now,ca];
+      if(ri>0)sh.getRange(ri,1,1,HEADERS.length).setValues([row]);else sh.appendRow(row);
+      upsertMasterUser({userId:uid,email:auth.email,displayName:auth.name,spreadsheetId:ss.getId(),spreadsheetUrl:ss.getUrl(),snippetCount:Math.max(0,sh.getLastRow()-1),storageBytes:Number(body.totalBytes)||Number(it.sizeBytes)||0});
+      return jsonResponse({ok:true,spreadsheetId:ss.getId(),spreadsheetUrl:ss.getUrl(),sheetName:sh.getName()});
     }
-    if (action === 'delete') {
-      const vals = sheet.getDataRange().getValues();
-      for (let i = vals.length - 1; i >= 1; i--) if (String(vals[i][0]) === String(body.snippetId) && (String(vals[i][1]) === userId || String(vals[i][1]) === '')) sheet.deleteRow(i + 1);
-      upsertDriveBackup(userId, readUserRows(sheet, userId));
-      logSheet.appendRow([new Date().toISOString(), userId, 'SHEET_MANUAL_DELETE', 'WARNING', 'Hapus manual ' + body.snippetId]);
-      return jsonResponse({ ok: true });
+    if(action==='delete'){
+      const lr=sh.getLastRow();if(lr>1){sh.getRange(2,1,lr-1,1).createTextFinder(String(body.snippetId)).matchEntireCell(true).findAll().map(c=>c.getRow()).sort((a,b)=>b-a).forEach(rx=>{const o=String(sh.getRange(rx,2).getValue()||'');if(o===uid||o==='')sh.deleteRow(rx);});}
+      const r=collectUser(sh,uid);const bid=upsertDriveBackup(uid,r.items);upsertMasterUser({userId:uid,email:auth.email,displayName:auth.name,spreadsheetId:ss.getId(),spreadsheetUrl:ss.getUrl(),driveBackupId:bid,snippetCount:r.total,storageBytes:r.totalBytes});
+      return jsonResponse({ok:true});
     }
-    if (action === 'bulk_sync' || action === 'sync_backup') {
-      const items = Array.isArray(body.snippets) ? body.snippets : [], vals = sheet.getDataRange().getValues(), kept = [], map = {};
-      for (let i = 1; i < vals.length; i++) {
-        const owner = String(vals[i][1] || '').trim();
-        if ((owner === userId || owner === '') && vals[i][0]) map[String(vals[i][0])] = vals[i];
-        else if (vals[i][0]) kept.push(vals[i]);
-      }
-      const now = new Date().toISOString();
-      items.forEach(it => {
-        if (!it || !it.id) return;
-        const prev = map[String(it.id)];
-        const inVer = Math.max(1, Number(it.syncVersion) || 1), inUpd = Date.parse(it.updatedAt || '') || 0;
-        const prevVer = prev ? Math.max(1, Number(prev[6]) || 1) : 0, prevUpd = prev ? (Date.parse(prev[7] || '') || 0) : 0;
-        if (prev && (inVer < prevVer || (inVer === prevVer && inUpd < prevUpd))) return;
-        map[String(it.id)] = [String(it.id), userId, safeCell(it.title), ALLOWED_LANGUAGES.includes(it.language) ? it.language : 'javascript', safeCell(String(it.code || '').slice(0, 49000)), Number(it.sizeBytes) || 0, inVer, it.updatedAt || now, prev ? prev[8] : (it.createdAt || now)];
-      });
-      const out = kept.concat(Object.values(map));
-      if (out.length > 0) sheet.getRange(2, 1, out.length, HEADERS.length).setValues(out);
-      const merged = readUserRows(sheet, userId);
-      upsertDriveBackup(userId, merged);
-      logSheet.appendRow([now, userId, 'SHEET_SYNC_PUSH', 'SUCCESS', 'Merge permanen ' + items.length + ' item']);
-      return jsonResponse({ ok: true, spreadsheetId: ss.getId(), spreadsheetUrl: ss.getUrl(), sheetName: sheet.getName(), rowCount: Object.keys(map).length, snippets: merged });
+    if(action==='bulk_sync'||action==='sync_backup'){
+      const items=Array.isArray(body.snippets)?body.snippets:[], lr=sh.getLastRow(), kept=[], map={};
+      if(lr>1){sh.getRange(2,1,lr-1,HEADERS.length).getValues().forEach(r=>{const o=String(r[1]||'').trim();if(r[0]&&(o===uid||o===''))map[String(r[0])]=r;else if(r[0])kept.push(r);});}
+      const now=new Date().toISOString();
+      items.forEach(it=>{if(!it||!it.id)return;const prev=map[String(it.id)],iv=Math.max(1,Number(it.syncVersion)||1),iu=Date.parse(it.updatedAt||'')||0,pv=prev?Math.max(1,Number(prev[6])||1):0,pu=prev?(Date.parse(prev[7]||'')||0):0;if(prev&&(iv<pv||(iv===pv&&iu<pu)))return;map[String(it.id)]=[String(it.id),uid,safeCell(String(it.title||'').slice(0,160)),ALLOWED_LANGUAGES.includes(it.language)?it.language:'javascript',safeCell(String(it.code||'').slice(0,49000)),Number(it.sizeBytes)||0,iv,it.updatedAt||now,prev?prev[8]:(it.createdAt||now)];});
+      const out=kept.concat(Object.values(map));if(out.length)sh.getRange(2,1,out.length,HEADERS.length).setValues(out);
+      const r=collectUser(sh,uid);const bid=upsertDriveBackup(uid,r.items);upsertMasterUser({userId:uid,email:auth.email,displayName:auth.name,spreadsheetId:ss.getId(),spreadsheetUrl:ss.getUrl(),driveBackupId:bid,snippetCount:r.total,storageBytes:r.totalBytes});
+      return jsonResponse({ok:true,spreadsheetId:ss.getId(),spreadsheetUrl:ss.getUrl(),sheetName:sh.getName(),rowCount:r.total,snippets:r.items});
     }
-    return jsonResponse({ ok: false, error: 'Action tidak dikenal' });
-  } catch (err) {
-    return jsonResponse({ ok: false, error: err.message });
-  } finally {
-    lock.releaseLock();
-  }
+    return jsonResponse({ok:false,error:'Action tidak dikenali'});
+  }catch(err){return jsonResponse({ok:false,error:err.message});}finally{lock.releaseLock();}
 }`;
 
   const $ = (id) => document.getElementById(id);
@@ -859,7 +1220,10 @@ function doPost(e) {
   let tokenClient = null;
   let idbInstance = null;
   let isAutoSyncing = false;
+  let isSyncingSheet = false;
   let autoSyncTimer = null;
+  let searchDebounceTimer = null;
+  let adminSearchTimer = null;
   let authUser = loadJsonStorage(PROFILE_KEY, null);
   let googleClientId = localStorage.getItem(CLIENT_ID_KEY) || '';
   let db = [];
@@ -868,6 +1232,8 @@ function doPost(e) {
   let config = defaultConfig();
   let visibleLimit = PAGE_SIZE;
   let langFilter = '';
+  let expandedIds = new Set();
+  let adminState = { users: [], offset: 0, totalUsers: 0, matchedUsers: 0, totalSnippets: 0, totalBytes: 0, masterUrl: '' };
   let activeRunnerItem = { title: '', language: 'javascript', code: '' };
 
   function defaultConfig() {
@@ -938,7 +1304,13 @@ function doPost(e) {
     return (n / (1024 * 1024)).toFixed(2) + ' MB';
   }
 
-  function formatBytes(str) { return formatByteCount(new Blob([str || '']).size); }
+  const _utf8Enc = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+  function utf8Bytes(str) {
+    const s = String(str || '');
+    if (_utf8Enc) return _utf8Enc.encode(s).length;
+    return s.length;
+  }
+  function formatBytes(str) { return formatByteCount(utf8Bytes(str)); }
 
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, (m) => ({
@@ -1038,50 +1410,92 @@ function doPost(e) {
     } catch (_) {}
   }
 
+  // Storage fallback when IndexedDB is unavailable/blocked (e.g. private browsing / restricted WebView)
+  const memFallbackStore = new Map();
+  function fallbackKey(ownerKey) { return 'stdc_fb_items_' + ownerKey; }
+  function fbLoadOwner(ownerKey) {
+    try {
+      const raw = localStorage.getItem(fallbackKey(ownerKey));
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr;
+      }
+    } catch (_) {}
+    return memFallbackStore.get(ownerKey) || [];
+  }
+  function fbSaveOwner(ownerKey, items) {
+    const sorted = [...items].sort((a, b) => Number(b.order || 0) - Number(a.order || 0));
+    memFallbackStore.set(ownerKey, sorted);
+    try { localStorage.setItem(fallbackKey(ownerKey), JSON.stringify(sorted)); } catch (_) {}
+    return sorted;
+  }
+
   async function idbLoadOwner(ownerKey) {
-    const inst = idbInstance || await openIDB();
-    return new Promise((resolve, reject) => {
-      const idx = inst.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).index('ownerKey');
-      const req = idx.getAll(IDBKeyRange.only(ownerKey));
-      req.onsuccess = () => {
-        const rows = Array.isArray(req.result) ? req.result : [];
-        rows.sort((a, b) => Number(b.order || 0) - Number(a.order || 0));
-        resolve(rows);
-      };
-      req.onerror = () => reject(req.error);
-    });
+    try {
+      const inst = idbInstance || await openIDB();
+      return await new Promise((resolve, reject) => {
+        const idx = inst.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).index('ownerKey');
+        const req = idx.getAll(IDBKeyRange.only(ownerKey));
+        req.onsuccess = () => {
+          const rows = Array.isArray(req.result) ? req.result : [];
+          rows.sort((a, b) => Number(b.order || 0) - Number(a.order || 0));
+          resolve(rows);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    } catch (_) {
+      return fbLoadOwner(ownerKey);
+    }
   }
 
   async function idbPutItem(ownerKey, item) {
-    const inst = idbInstance || await openIDB();
     const record = { ...item, ownerKey, storeKey: ownerKey + '::' + String(item.id) };
-    return new Promise((resolve, reject) => {
-      const req = inst.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).put(record);
-      req.onsuccess = () => resolve(record);
-      req.onerror = () => reject(req.error);
-    });
+    try {
+      const inst = idbInstance || await openIDB();
+      return await new Promise((resolve, reject) => {
+        const req = inst.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).put(record);
+        req.onsuccess = () => resolve(record);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (_) {
+      const list = fbLoadOwner(ownerKey).filter((x) => String(x.id) !== String(item.id));
+      list.unshift(record);
+      fbSaveOwner(ownerKey, list);
+      return record;
+    }
   }
 
   async function idbDeleteItem(ownerKey, id) {
-    const inst = idbInstance || await openIDB();
-    return new Promise((resolve, reject) => {
-      const req = inst.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(ownerKey + '::' + String(id));
-      req.onsuccess = () => resolve(true);
-      req.onerror = () => reject(req.error);
-    });
+    try {
+      const inst = idbInstance || await openIDB();
+      return await new Promise((resolve, reject) => {
+        const req = inst.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(ownerKey + '::' + String(id));
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (_) {
+      const list = fbLoadOwner(ownerKey).filter((x) => String(x.id) !== String(id));
+      fbSaveOwner(ownerKey, list);
+      return true;
+    }
   }
 
   async function idbReplaceOwner(ownerKey, items) {
-    const inst = idbInstance || await openIDB();
-    const existing = await idbLoadOwner(ownerKey);
-    return new Promise((resolve, reject) => {
-      const tx = inst.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
-      existing.forEach((old) => store.delete(old.storeKey));
-      items.forEach((it) => store.put({ ...it, ownerKey, storeKey: ownerKey + '::' + String(it.id) }));
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => reject(tx.error);
-    });
+    try {
+      const inst = idbInstance || await openIDB();
+      const existing = await idbLoadOwner(ownerKey);
+      return await new Promise((resolve, reject) => {
+        const tx = inst.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        existing.forEach((old) => store.delete(old.storeKey));
+        items.forEach((it) => store.put({ ...it, ownerKey, storeKey: ownerKey + '::' + String(it.id) }));
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (_) {
+      fbSaveOwner(ownerKey, items);
+      return true;
+    }
   }
 
   async function loadAccountWorkspaceState() {
@@ -1099,27 +1513,161 @@ function doPost(e) {
     render();
   }
 
+  function isSessionUnlocked() {
+    return Boolean(authUser && authUser.sub && oauthAccessToken);
+  }
+
+  function setGateStatus(msg, type = '') {
+    const el = $('gateStatusMsg');
+    if (!el) return;
+    if (!msg) {
+      el.textContent = '';
+      el.className = 'gate-status';
+      return;
+    }
+    el.textContent = msg;
+    el.className = 'gate-status show' + (type ? ' ' + type : '');
+  }
+
+  function updateGateChecklist(step, state, text) {
+    const map = {
+      google: ['stepGoogle', 'stepGoogleText'],
+      drive: ['stepDrive', 'stepDriveText'],
+      sheets: ['stepSheets', 'stepSheetsText'],
+    };
+    const ids = map[step];
+    if (!ids) return;
+    const row = $(ids[0]);
+    const label = $(ids[1]);
+    if (row) row.className = 'gate-step' + (state ? ' ' + state : '');
+    if (label && text != null) label.textContent = text;
+  }
+
+  function resetGateChecklist() {
+    updateGateChecklist('google', '', 'Menunggu login');
+    updateGateChecklist('drive', '', 'Terkunci');
+    updateGateChecklist('sheets', '', 'Terkunci');
+  }
+
+  window.copyCurrentOrigin = async () => {
+    const origin = (window.location && window.location.origin && window.location.origin !== 'null')
+      ? window.location.origin
+      : 'https://<username>.github.io';
+    try {
+      await navigator.clipboard.writeText(origin);
+      setGateStatus('Origin disalin: ' + origin, 'ok');
+      if (isSessionUnlocked()) showStatus('Origin disalin: ' + origin, 'ok');
+    } catch (_) {
+      setGateStatus('Salin manual origin ini ke Google Cloud Console: ' + origin);
+    }
+  };
+
+  function parseSpreadsheetId(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    const m = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9_\-]+)/i);
+    const id = m ? m[1] : s;
+    return /^[a-zA-Z0-9_\-]{10,120}$/.test(id) ? id : '';
+  }
+
+  window.connectSheetByUrlOrId = async () => {
+    if (!oauthAccessToken) {
+      return window.loginWithGoogle();
+    }
+    const raw = $('manualSheetUrlInput') ? $('manualSheetUrlInput').value.trim() : '';
+    const ssId = parseSpreadsheetId(raw);
+    if (!ssId) {
+      return showStatus('URL atau ID Google Spreadsheet tidak valid. Tempel link /spreadsheets/d/... atau ID Sheet.', 'err');
+    }
+    try {
+      showStatus('Memverifikasi & menghubungkan Spreadsheet...');
+      const meta = await googleApiFetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(ssId)}?fields=properties.title,spreadsheetUrl`);
+      const title = (meta.properties && meta.properties.title) || 'Spreadsheet Terhubung';
+      await connectAndPullDriveSheet(ssId, title);
+      if (meta.spreadsheetUrl) {
+        config.spreadsheetUrl = safeHttpsUrl(meta.spreadsheetUrl) || config.spreadsheetUrl;
+        saveJsonStorage(configStorageKey(), config);
+      }
+      if ($('manualSheetUrlInput')) $('manualSheetUrlInput').value = '';
+      await refreshDriveListOnly();
+      renderConfigUI();
+      showStatus(`Spreadsheet "${title}" berhasil terhubung & tersinkron permanen!`, 'ok');
+    } catch (err) {
+      addAudit('SHEET_SYNC_ERROR', 'ERROR', 'Gagal hubungkan Sheet manual: ' + err.message);
+      showStatus('Gagal menghubungkan Sheet: ' + err.message, 'err');
+    }
+  };
+
+  function updateSyncHubPills() {
+    const setPill = (id, subId, cls, sub) => {
+      const el = $(id);
+      const subEl = $(subId);
+      if (el) el.className = 'sync-pill ' + cls;
+      if (subEl) subEl.textContent = sub;
+    };
+    if (isSessionUnlocked()) {
+      const acct = (authUser.email ? authUser.email.split('@')[0] : authUser.name || 'Aktif').slice(0, 18);
+      setPill('pillGoogle', 'pillGoogleSub', 'connected', acct);
+      setPill('pillDrive', 'pillDriveSub', 'connected', driveFiles.length + ' file');
+    } else {
+      setPill('pillGoogle', 'pillGoogleSub', 'off', 'Wajib login');
+      setPill('pillDrive', 'pillDriveSub', 'off', 'Terkunci');
+    }
+    const sheetLinked = Boolean((config.spreadsheetId && config.spreadsheetUrl) || (config.scriptUrl && config.scriptUrl.startsWith('https://')));
+    if (sheetLinked) {
+      setPill('pillSheets', 'pillSheetsSub', 'connected', sanitizeTabName(config.sheetName || 'STDC_Snippets').slice(0, 16));
+    } else {
+      setPill('pillSheets', 'pillSheetsSub', 'warn', 'Pilih / Buat Sheet');
+    }
+    if (config.githubRepo && githubToken) {
+      setPill('pillGitHub', 'pillGitHubSub', 'connected', config.githubAutoSync ? 'Auto-sync' : 'Siap (RAM)');
+    } else if (config.githubRepo) {
+      setPill('pillGitHub', 'pillGitHubSub', 'warn', 'Perlu Token RAM');
+    } else {
+      setPill('pillGitHub', 'pillGitHubSub', 'off', 'Opsional');
+    }
+    if ($('directSheetBadge')) {
+      $('directSheetBadge').textContent = sheetLinked ? 'Terhubung' : 'Auto-Discover';
+      $('directSheetBadge').className = 'badge ' + (sheetLinked ? 'badge-synced' : 'badge-pending');
+    }
+  }
+
   // Google OAuth 2.0 via GIS Token Client (in-memory token only)
   function ensureTokenClient() {
-    const cid = ($('googleClientIdInput').value.trim() || googleClientId).trim();
+    const gateVal = $('gateClientIdInput') ? $('gateClientIdInput').value.trim() : '';
+    const tabVal = $('googleClientIdInput') ? $('googleClientIdInput').value.trim() : '';
+    const cid = (isSessionUnlocked() ? (tabVal || gateVal || googleClientId) : (gateVal || tabVal || googleClientId)).trim();
     if (!cid) {
-      switchTab('sheets');
-      showStatus('Masukkan Google OAuth Web Client ID terlebih dahulu lalu klik Login & Muat Drive.', 'err');
-      $('googleClientIdInput').focus();
+      const msg = 'Masukkan Google OAuth Web Client ID terlebih dahulu agar dapat login & menghubungkan Drive + Sheets.';
+      if (isSessionUnlocked()) {
+        switchTab('sheets');
+        showStatus(msg, 'err');
+        if ($('googleClientIdInput')) $('googleClientIdInput').focus();
+      } else {
+        setGateStatus(msg, 'err');
+        if ($('gateClientIdInput')) $('gateClientIdInput').focus();
+      }
       return null;
     }
     if (!window.google || !google.accounts || !google.accounts.oauth2) {
-      showStatus('Library Google Identity Services sedang dimuat. Coba klik lagi dalam 2 detik.', 'err');
+      const msg = 'Library Google Identity Services sedang dimuat. Coba klik lagi dalam 2 detik.';
+      if (isSessionUnlocked()) showStatus(msg, 'err');
+      else setGateStatus(msg, 'err');
       return null;
     }
     googleClientId = cid;
     localStorage.setItem(CLIENT_ID_KEY, cid);
+    if ($('gateClientIdInput')) $('gateClientIdInput').value = cid;
+    if ($('googleClientIdInput')) $('googleClientIdInput').value = cid;
     tokenClient = google.accounts.oauth2.initTokenClient({
       client_id: cid,
       scope: OAUTH_SCOPES,
       callback: async (resp) => {
         if (resp.error) {
-          showStatus('Login Google dibatalkan atau gagal: ' + resp.error, 'err');
+          const msg = 'Login Google dibatalkan atau gagal: ' + resp.error;
+          updateGateChecklist('google', 'err', 'Dibatalkan / gagal');
+          if (isSessionUnlocked()) showStatus(msg, 'err');
+          else setGateStatus(msg, 'err');
           return;
         }
         oauthAccessToken = resp.access_token || '';
@@ -1132,12 +1680,20 @@ function doPost(e) {
   window.loginWithGoogle = () => {
     const client = ensureTokenClient();
     if (!client) return;
+    if (!isSessionUnlocked()) {
+      setGateStatus('Membuka otorisasi akun Google (akses Drive & Sheets)...');
+      updateGateChecklist('google', 'active', 'Meminta izin...');
+    }
     client.requestAccessToken({ prompt: oauthAccessToken ? '' : 'consent' });
   };
 
   window.switchGoogleAccount = () => {
     const client = ensureTokenClient();
     if (!client) return;
+    if (!isSessionUnlocked()) {
+      setGateStatus('Pilih akun Google yang ingin dihubungkan...');
+      updateGateChecklist('google', 'active', 'Memilih akun...');
+    }
     client.requestAccessToken({ prompt: 'select_account' });
   };
 
@@ -1148,16 +1704,20 @@ function doPost(e) {
     oauthAccessToken = '';
     githubToken = '';
     if ($('githubTokenInput')) $('githubTokenInput').value = '';
+    if ($('manualSheetUrlInput')) $('manualSheetUrlInput').value = '';
     authUser = null;
+    db = [];
     driveFiles = [];
     localStorage.removeItem(PROFILE_KEY);
+    resetGateChecklist();
+    setGateStatus('Anda telah keluar. Login kembali dengan Google untuk membuka database.');
     loadAccountWorkspaceState();
-    showStatus('Anda telah keluar. Data dialihkan ke ruang lokal yang terpisah.');
   };
 
   async function handleOAuthLoginSuccess() {
     try {
-      showStatus('Memuat profil Google & memindai Google Drive...');
+      setGateStatus('Memverifikasi profil Google & menghubungkan Drive + Sheets...');
+      updateGateChecklist('google', 'active', 'Memuat profil...');
       const profRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
         headers: { Authorization: 'Bearer ' + oauthAccessToken },
       });
@@ -1170,11 +1730,35 @@ function doPost(e) {
         picture: safeHttpsUrl(prof.picture || ''),
       };
       saveJsonStorage(PROFILE_KEY, authUser);
-      await loadAccountWorkspaceState();
+      updateGateChecklist('google', 'done', authUser.email || authUser.name || 'Terhubung');
+      updateGateChecklist('drive', 'active', 'Memindai Drive...');
+      config = loadJsonStorage(configStorageKey(), defaultConfig());
+      auditLogs = loadJsonStorage(logStorageKey(), []);
+      try { db = await idbLoadOwner(activeOwnerKey()); } catch (_) { db = []; }
       addAudit('LOGIN_SUCCESS', 'SUCCESS', 'Login Google: ' + (authUser.email || authUser.sub));
-      await refreshDriveAndAutoConnect();
+
+      const scan = await refreshDriveAndAutoConnect({ fromGate: true });
+      if (scan && scan.linkedSheetName) {
+        updateGateChecklist('sheets', 'done', scan.linkedSheetName + ' (' + db.length + ' data)');
+      } else {
+        updateGateChecklist('sheets', 'active', 'Siap dihubungkan di web');
+      }
+      renderAuthUI();
+      renderConfigUI();
+      renderAuditLogs();
+      renderDriveFiles();
+      render();
+      if (scan && !scan.linkedSheetName) {
+        switchTab('sheets');
+        showStatus('Login berhasil! Silakan buat Spreadsheet baru atau tempel URL Sheet Anda di tab Drive & Sheets.', 'ok');
+      } else {
+        showStatus(`Selamat datang, ${authUser.email || authUser.name}! Google, Drive & Sheets sinkron penuh (${db.length} snippet).`, 'ok');
+      }
     } catch (err) {
-      showStatus(err.message, 'err');
+      oauthAccessToken = '';
+      updateGateChecklist('google', 'err', 'Gagal');
+      setGateStatus(err.message, 'err');
+      renderAuthUI();
     }
   }
 
@@ -1195,26 +1779,33 @@ function doPost(e) {
     let json = {};
     try { json = text ? JSON.parse(text) : {}; } catch (_) {}
     if (!res.ok) {
-      if (res.status === 401) oauthAccessToken = '';
+      if (res.status === 401) {
+        oauthAccessToken = '';
+        setGateStatus('Sesi Google berakhir (401). Silakan login ulang untuk melanjutkan sinkronisasi.', 'err');
+        renderAuthUI();
+      }
       const msg = (json.error && json.error.message) || ('HTTP ' + res.status);
       throw new Error(msg);
     }
     return json;
   }
 
-  window.refreshDriveAndAutoConnect = async () => {
+  window.refreshDriveAndAutoConnect = async (opts = {}) => {
     if (!oauthAccessToken) {
       if (config.scriptUrl) return initAppsScriptSheet();
       return window.loginWithGoogle();
     }
     try {
-      showStatus('Memindai Google Drive & mencari Spreadsheet akun ini...');
+      if (!opts.fromGate) showStatus('Memindai Google Drive & mencari Spreadsheet akun ini...');
+      updateGateChecklist('drive', 'active', 'Memindai...');
       const q = "trashed = false and (mimeType = 'application/vnd.google-apps.spreadsheet' or mimeType = 'application/json' or mimeType = 'text/plain' or mimeType = 'text/javascript' or mimeType = 'text/html' or mimeType = 'text/css' or name contains '.json' or name contains '.txt' or name contains '.js' or name contains '.py' or name contains '.cpp')";
       const fields = 'files(id,name,mimeType,modifiedTime,size,webViewLink)';
       const url = `https://www.googleapis.com/drive/v3/files?pageSize=60&orderBy=modifiedTime%20desc&fields=${encodeURIComponent(fields)}&q=${encodeURIComponent(q)}`;
       const data = await googleApiFetch(url);
       driveFiles = Array.isArray(data.files) ? data.files : [];
+      updateGateChecklist('drive', 'done', driveFiles.length + ' file ditemukan');
       renderDriveFiles();
+      updateSyncHubPills();
 
       const sheets = driveFiles.filter((f) => f.mimeType === 'application/vnd.google-apps.spreadsheet');
       const matched =
@@ -1223,13 +1814,23 @@ function doPost(e) {
         sheets.find((f) => /devvault/i.test(f.name));
 
       if (matched) {
-        await connectAndPullDriveSheet(matched.id, matched.name);
+        updateGateChecklist('sheets', 'active', 'Sinkron ' + matched.name + '...');
+        await connectAndPullDriveSheet(matched.id, matched.name, { silent: Boolean(opts.fromGate) });
+        updateSyncHubPills();
+        return { ok: true, linkedSheetName: matched.name, count: driveFiles.length };
       } else {
-        showStatus(`Drive dimuat (${driveFiles.length} file). Klik "Buat Spreadsheet Baru" atau pilih salah satu Sheet di tab Drive & Sheets.`, 'ok');
+        if (!opts.fromGate) {
+          showStatus(`Drive dimuat (${driveFiles.length} file). Buat Spreadsheet baru atau tempel URL Sheet di tab Drive & Sheets.`, 'ok');
+        }
+        updateSyncHubPills();
+        return { ok: true, linkedSheetName: '', count: driveFiles.length };
       }
     } catch (err) {
+      updateGateChecklist('drive', 'err', 'Gagal memuat Drive');
       addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message);
-      showStatus('Gagal memuat Drive: ' + err.message, 'err');
+      if (!opts.fromGate) showStatus('Gagal memuat Drive: ' + err.message, 'err');
+      else setGateStatus('Drive gagal dimuat: ' + err.message, 'err');
+      return { ok: false, linkedSheetName: '', count: 0 };
     }
   };
 
@@ -1240,7 +1841,8 @@ function doPost(e) {
     }
     try {
       const acct = (authUser && authUser.email ? authUser.email.split('@')[0] : activeOwnerKey().slice(0, 8));
-      const title = 'STDC Database - ' + acct;
+      const customName = $('customSheetTitleInput') ? $('customSheetTitleInput').value.trim().slice(0, 100) : '';
+      const title = customName || ('STDC Database - ' + acct);
       const tab = sanitizeTabName(config.sheetName || $('sheetNameInput').value || 'STDC_Snippets');
       showStatus(`Membuat Spreadsheet "${title}" secara otomatis...`);
 
@@ -1286,6 +1888,7 @@ function doPost(e) {
       const data = await googleApiFetch(`https://www.googleapis.com/drive/v3/files?pageSize=60&orderBy=modifiedTime%20desc&fields=${encodeURIComponent(fields)}&q=${encodeURIComponent(q)}`);
       driveFiles = Array.isArray(data.files) ? data.files : [];
       renderDriveFiles();
+      updateSyncHubPills();
     } catch (_) {}
   }
 
@@ -1381,6 +1984,9 @@ function doPost(e) {
       const tab = await resolveTabName(ssId, config.sheetName || 'STDC_Snippets');
       const rangeData = await googleApiFetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(ssId)}/values/${encodeURIComponent(`'${tab}'!A1:I5000`)}`);
       const rows = Array.isArray(rangeData.values) ? rangeData.values : [];
+      if (!rows.length || !rows[0] || !rows[0].length) {
+        await writeSheetValues(ssId, `'${tab}'!A1:I1`, [HEADERS]);
+      }
       const sheetItems = parseSheetRows(rows);
       const backupItems = await pullDriveBackupJson();
 
@@ -1394,6 +2000,9 @@ function doPost(e) {
       saveJsonStorage(configStorageKey(), config);
       renderConfigUI();
       renderDriveFiles();
+      if (config.scriptUrl && config.scriptUrl.startsWith('https://')) {
+        registerShardInAdminDirectory().catch(() => {});
+      }
 
       // Non-destructive push back so local-only items persist permanently to Sheet & Drive backup
       if (config.autoSync !== false && db.length > 0 && !opts.skipPushBack) {
@@ -1911,6 +2520,79 @@ function doPost(e) {
     }
   };
 
+  async function ensureSheetHeaders(ssId, tab) {
+    try {
+      const h = await googleApiFetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(ssId)}/values/${encodeURIComponent(`'${tab}'!A1:I1`)}`);
+      if (!Array.isArray(h.values) || !h.values.length || !h.values[0] || !h.values[0].length) {
+        await writeSheetValues(ssId, `'${tab}'!A1:I1`, [HEADERS]);
+      }
+    } catch (_) {}
+  }
+
+  // Ultra-lightweight incremental single-row upsert (avoids rewriting whole sheet on single edit)
+  async function upsertSingleRowToSheet(item) {
+    if (isSyncingSheet || !item) return;
+    isSyncingSheet = true;
+    try {
+      const owner = activeOwnerKey();
+      const sb = item.sizeBytes != null ? item.sizeBytes : utf8Bytes(item.c);
+      if (oauthAccessToken && config.spreadsheetId) {
+        const tab = await resolveTabName(config.spreadsheetId, config.sheetName);
+        await ensureSheetHeaders(config.spreadsheetId, tab);
+        const colRes = await googleApiFetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(config.spreadsheetId)}/values/${encodeURIComponent(`'${tab}'!A1:B5000`)}`);
+        const rows = Array.isArray(colRes.values) ? colRes.values : [];
+        let foundRow = -1;
+        for (let i = 1; i < rows.length; i++) {
+          const rId = String((rows[i] && rows[i][0]) || '').trim();
+          const rOwner = String((rows[i] && rows[i][1]) || '').trim();
+          if (rId === String(item.id) && (!rOwner || rOwner === owner)) { foundRow = i + 1; break; }
+        }
+        const nowIso = new Date(item.order || Date.now()).toISOString();
+        const rowData = [
+          String(item.id), owner, String(item.t).slice(0, 160), String(item.l || 'javascript'),
+          String(item.c || '').slice(0, SHEETS_CELL_SAFE_CHARS), String(sb),
+          String(Math.max(1, Number(item.syncVersion || 1))), nowIso, nowIso,
+        ];
+        if (foundRow > 0) {
+          await writeSheetValues(config.spreadsheetId, `'${tab}'!A${foundRow}:I${foundRow}`, [rowData]);
+        } else {
+          const appendUrl = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(config.spreadsheetId)}/values/${encodeURIComponent(`'${tab}'!A:I`)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`;
+          await googleApiFetch(appendUrl, { method: 'POST', body: JSON.stringify({ values: [rowData] }) });
+        }
+        item.synced = true;
+        item.sizeBytes = sb;
+        await idbPutItem(owner, item);
+        config.lastSyncAt = Date.now();
+        saveJsonStorage(configStorageKey(), config);
+        renderConfigUI();
+        render();
+        if (config.scriptUrl && config.scriptUrl.startsWith('https://')) {
+          registerShardInAdminDirectory().catch(() => {});
+        }
+        return;
+      }
+      if (config.scriptUrl && config.scriptUrl.startsWith('https://')) {
+        const totalBytes = db.reduce((acc, s) => acc + (s.sizeBytes != null ? s.sizeBytes : utf8Bytes(s.c)), 0);
+        await callAppsScript('upsert', {
+          totalBytes,
+          snippet: {
+            id: item.id, title: item.t, language: item.l,
+            code: String(item.c || '').slice(0, SHEETS_CELL_SAFE_CHARS),
+            sizeBytes: sb, syncVersion: item.syncVersion || 1,
+            updatedAt: new Date(item.order || Date.now()).toISOString(),
+          },
+        });
+        item.synced = true;
+        await idbPutItem(owner, item);
+        render();
+      }
+    } catch (err) {
+      addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message);
+    } finally {
+      isSyncingSheet = false;
+    }
+  }
+
   async function callAppsScript(action, extra = {}) {
     if (!config.scriptUrl || !config.scriptUrl.startsWith('https://')) {
       throw new Error('URL Web App Apps Script harus menggunakan HTTPS.');
@@ -1921,6 +2603,9 @@ function doPost(e) {
       body: JSON.stringify({
         action,
         userId: activeOwnerKey(),
+        email: (authUser && authUser.email) || '',
+        displayName: (authUser && authUser.name) || '',
+        accessToken: oauthAccessToken || '',
         spreadsheetId: config.spreadsheetId || '',
         sheetName: config.sheetName || 'STDC_Snippets',
         ...extra,
@@ -1932,15 +2617,155 @@ function doPost(e) {
       throw new Error('Respons bukan JSON. Pastikan akses Web App disetel ke "Anyone".');
     }
     if (!json.ok) throw new Error(json.error || 'Permintaan ke Apps Script gagal.');
-    if (json.spreadsheetId) config.spreadsheetId = json.spreadsheetId;
-    if (json.spreadsheetUrl) config.spreadsheetUrl = safeHttpsUrl(json.spreadsheetUrl);
-    if (json.sheetName) config.sheetName = json.sheetName;
-    if (Array.isArray(json.driveFiles)) { driveFiles = json.driveFiles; renderDriveFiles(); }
-    config.lastSyncAt = Date.now();
-    saveJsonStorage(configStorageKey(), config);
-    renderConfigUI();
+    if (action.indexOf('admin_') !== 0) {
+      if (json.spreadsheetId) config.spreadsheetId = json.spreadsheetId;
+      if (json.spreadsheetUrl) config.spreadsheetUrl = safeHttpsUrl(json.spreadsheetUrl);
+      if (json.sheetName) config.sheetName = json.sheetName;
+      if (Array.isArray(json.driveFiles)) { driveFiles = json.driveFiles; renderDriveFiles(); }
+      config.lastSyncAt = Date.now();
+      saveJsonStorage(configStorageKey(), config);
+      renderConfigUI();
+    }
     return json;
   }
+
+  async function registerShardInAdminDirectory() {
+    if (!config.scriptUrl || !config.scriptUrl.startsWith('https://') || !oauthAccessToken) return;
+    const totalBytes = db.reduce((acc, s) => acc + (s.sizeBytes != null ? s.sizeBytes : utf8Bytes(s.c)), 0);
+    await callAppsScript('register_user_shard', {
+      snippetCount: db.length,
+      storageBytes: totalBytes,
+    });
+  }
+
+  function isCurrentUserAdmin() {
+    return Boolean(isSessionUnlocked() && authUser && authUser.email && authUser.email.toLowerCase() === ADMIN_EMAIL);
+  }
+
+  window.adminInitMaster = async () => {
+    if (!isCurrentUserAdmin()) return showStatus('Hanya akun Admin (' + ADMIN_EMAIL + ') yang dapat mengakses Master DB.', 'err');
+    if (!config.scriptUrl) {
+      switchTab('sheets');
+      return showStatus('Deploy Code.gs v1.5.0 di Apps Script terlebih dahulu, lalu tempel URL Web App di tab Drive & Sheets.', 'err');
+    }
+    try {
+      showStatus('Menghubungkan / membuat STDC Master Admin Database...');
+      const resp = await callAppsScript('admin_init_master');
+      applyAdminSummary(resp);
+      showStatus('Master Admin Database siap & aktif!', 'ok');
+    } catch (err) {
+      showStatus('Gagal inisialisasi Master DB: ' + err.message, 'err');
+    }
+  };
+
+  window.adminLoadUsers = async (offset = 0) => {
+    if (!isCurrentUserAdmin()) return;
+    if (!config.scriptUrl) {
+      return showStatus('Tempel URL Web App Code.gs v1.5.0 di tab Drive & Sheets untuk memuat daftar pengguna.', 'err');
+    }
+    try {
+      const q = $('adminSearchInput') ? $('adminSearchInput').value.trim() : '';
+      const resp = await callAppsScript('admin_list_users', { offset: Math.max(0, offset), limit: ADMIN_PAGE_SIZE, q });
+      applyAdminSummary(resp);
+    } catch (err) {
+      showStatus('Gagal memuat daftar pengguna: ' + err.message, 'err');
+    }
+  };
+
+  function applyAdminSummary(resp) {
+    adminState = {
+      users: Array.isArray(resp.users) ? resp.users : [],
+      offset: Number(resp.offset) || 0,
+      totalUsers: Number(resp.totalUsers) || 0,
+      matchedUsers: Number(resp.matchedUsers) || 0,
+      totalSnippets: Number(resp.totalSnippets) || 0,
+      totalBytes: Number(resp.totalBytes) || 0,
+      masterUrl: safeHttpsUrl(resp.masterSpreadsheetUrl || ''),
+    };
+    if ($('adminKpiUsers')) $('adminKpiUsers').textContent = adminState.totalUsers;
+    if ($('adminKpiSnippets')) $('adminKpiSnippets').textContent = adminState.totalSnippets;
+    if ($('adminKpiBytes')) $('adminKpiBytes').textContent = formatByteCount(adminState.totalBytes);
+    if ($('adminMasterBadge')) {
+      $('adminMasterBadge').textContent = adminState.masterUrl ? 'Master DB Aktif' : 'Belum Aktif';
+      $('adminMasterBadge').className = 'badge ' + (adminState.masterUrl ? 'badge-synced' : 'badge-pending');
+    }
+    if ($('adminOpenMasterLink')) {
+      if (adminState.masterUrl) { $('adminOpenMasterLink').href = adminState.masterUrl; $('adminOpenMasterLink').style.display = 'inline-block'; }
+      else $('adminOpenMasterLink').style.display = 'none';
+    }
+    const page = Math.floor(adminState.offset / ADMIN_PAGE_SIZE) + 1;
+    const totalPages = Math.max(1, Math.ceil(adminState.matchedUsers / ADMIN_PAGE_SIZE));
+    if ($('adminPageInfo')) $('adminPageInfo').textContent = `Halaman ${page} / ${totalPages} (${adminState.matchedUsers} cocok)`;
+    if ($('adminPrevBtn')) $('adminPrevBtn').disabled = adminState.offset <= 0;
+    if ($('adminNextBtn')) $('adminNextBtn').disabled = adminState.offset + ADMIN_PAGE_SIZE >= adminState.matchedUsers;
+    renderAdminUsersTable();
+  }
+
+  function renderAdminUsersTable() {
+    const tbody = $('adminUsersBody');
+    if (!tbody) return;
+    if (!adminState.users.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">Belum ada pengguna terdaftar di indeks.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = adminState.users.map((u, idx) => {
+      const url = safeHttpsUrl(u.spreadsheetUrl);
+      return `<tr>
+        <td><strong>${escapeHtml(u.email || u.userId)}</strong><br/><span style="color:var(--text-muted);font-size:0.72rem;">${escapeHtml(u.displayName || '')}</span></td>
+        <td>${Number(u.snippetCount) || 0}</td>
+        <td>${formatByteCount(u.storageBytes || 0)}</td>
+        <td>${escapeHtml(u.lastSyncAt ? formatWib(Date.parse(u.lastSyncAt)) : '-')}</td>
+        <td>
+          <div class="row-actions">
+            <button type="button" class="btn-primary btn-sm" data-admin-idx="${idx}">Lihat Data</button>
+            ${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;"><button type="button" class="btn-ghost btn-sm">Sheet</button></a>` : ''}
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+    tbody.querySelectorAll('button[data-admin-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const u = adminState.users[Number(btn.dataset.adminIdx)];
+        if (u) adminInspectUser(u);
+      });
+    });
+  }
+
+  window.adminChangePage = (delta) => {
+    adminLoadUsers(Math.max(0, adminState.offset + delta * ADMIN_PAGE_SIZE));
+  };
+
+  window.debouncedAdminSearch = () => {
+    clearTimeout(adminSearchTimer);
+    adminSearchTimer = setTimeout(() => adminLoadUsers(0), 180);
+  };
+
+  window.adminInspectUser = async (userObj) => {
+    if (!isCurrentUserAdmin() || !userObj) return;
+    try {
+      showStatus('Memuat data shard pengguna ' + (userObj.email || userObj.userId) + '...');
+      const resp = await callAppsScript('admin_get_user_data', {
+        targetUserId: userObj.userId,
+        targetSpreadsheetId: userObj.spreadsheetId || '',
+        offset: 0,
+        limit: 50,
+      });
+      const card = $('adminInspectCard');
+      const list = $('adminInspectList');
+      if ($('adminInspectTitle')) $('adminInspectTitle').textContent = `Data Shard: ${userObj.email || userObj.userId} (${resp.total || 0} snippet · ${formatByteCount(resp.totalBytes || 0)})`;
+      if (list) {
+        const items = Array.isArray(resp.snippets) ? resp.snippets : [];
+        list.innerHTML = items.length ? items.map((sn) => `<div class="drive-item"><div class="drive-meta"><div class="drive-name">${escapeHtml(sn.title || '(tanpa judul)')}</div><div class="drive-sub">${escapeHtml(sn.language || 'javascript')} · ${formatByteCount(sn.sizeBytes || 0)} · v${Number(sn.syncVersion) || 1}</div></div></div>`).join('') : '<div style="font-size:0.82rem;color:var(--text-secondary);">Shard pengguna ini masih kosong.</div>';
+      }
+      if (card) card.style.display = 'block';
+    } catch (err) {
+      showStatus('Gagal memuat data pengguna: ' + err.message, 'err');
+    }
+  };
+
+  window.closeAdminInspect = () => {
+    if ($('adminInspectCard')) $('adminInspectCard').style.display = 'none';
+  };
 
   window.initAppsScriptSheet = async (forceCreate = false) => {
     window.saveConfig();
@@ -1971,6 +2796,7 @@ function doPost(e) {
     }
     googleClientId = cid;
     localStorage.setItem(CLIENT_ID_KEY, cid);
+    if ($('gateClientIdInput')) $('gateClientIdInput').value = cid;
     config.scriptUrl = url;
     config.sheetName = sanitizeTabName($('sheetNameInput').value || 'STDC_Snippets');
     config.autoSync = $('autoSyncToggle').checked;
@@ -1991,6 +2817,10 @@ function doPost(e) {
     render();
   };
   window.resetAndRender = () => { visibleLimit = PAGE_SIZE; render(); };
+  window.debouncedSearchRender = () => {
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(() => { visibleLimit = PAGE_SIZE; render(); }, 120);
+  };
   window.startNewSnippet = () => { resetEditor(); switchTab('editor'); };
   window.updateEditorMetrics = () => {
     const code = $('codeInput').value;
@@ -2013,18 +2843,19 @@ function doPost(e) {
     const c = $('codeInput').value;
     if (!t || !c.trim()) return showStatus('Judul dan kode tidak boleh kosong.', 'err');
 
+    const sb = utf8Bytes(c);
     let item;
     if (id) {
       const idx = db.findIndex((x) => String(x.id) === id);
       if (idx > -1) {
-        item = { ...db[idx], t, l, c, order: Date.now(), syncVersion: (db[idx].syncVersion || 1) + 1, synced: false };
+        item = { ...db[idx], t, l, c, sizeBytes: sb, order: Date.now(), syncVersion: (db[idx].syncVersion || 1) + 1, synced: false };
         db.splice(idx, 1);
         db.unshift(item);
       }
       addAudit('SNIPPET_UPDATED', 'SUCCESS', 'Diperbarui: ' + t);
     } else {
       const now = Date.now();
-      item = { id: 'snip_' + now + '_' + Math.random().toString(36).slice(2, 8), order: now, t, l, c, syncVersion: 1, synced: false };
+      item = { id: 'snip_' + now + '_' + Math.random().toString(36).slice(2, 8), order: now, t, l, c, sizeBytes: sb, syncVersion: 1, synced: false };
       db.unshift(item);
       addAudit('SNIPPET_CREATED', 'SUCCESS', 'Disimpan: ' + t);
     }
@@ -2033,13 +2864,13 @@ function doPost(e) {
     resetEditor();
     switchTab('vault');
     render();
-    showStatus('Snippet tersimpan di ruang akun ini.', 'ok');
+    showStatus('Snippet tersimpan ringan di ruang akun ini.', 'ok');
 
     if (config.autoSync !== false && ((oauthAccessToken && config.spreadsheetId) || config.scriptUrl)) {
-      await pushAllToSheet({ silent: false, skipGithub: true });
+      upsertSingleRowToSheet(item);
     }
     if (config.githubAutoSync && githubToken) {
-      await syncWithGitHub({ silent: true, skipSheet: true });
+      syncWithGitHub({ silent: true, skipSheet: true });
     }
   };
 
@@ -2112,12 +2943,113 @@ function doPost(e) {
     switchTab('runner');
     executeRunner();
   };
+  function buildSandboxShimScript() {
+    // Runs inside sandbox="allow-scripts" (opaque origin):
+    // - Provides isolated in-memory localStorage/sessionStorage if opaque origin denies access
+    // - Safe circular-reference-proof serializer for console output
+    // - Forwards console.*, window.onerror, unhandledrejection, alert/confirm/prompt to Runner UI
+    return `<script>(function(){
+      if (window.__stdcShimLoaded) return;
+      window.__stdcShimLoaded = true;
+      function makeMemStorage() {
+        var m = Object.create(null);
+        return {
+          get length() { return Object.keys(m).length; },
+          key: function(i) { return Object.keys(m)[i] || null; },
+          getItem: function(k) { k = String(k); return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
+          setItem: function(k, v) { m[String(k)] = String(v); },
+          removeItem: function(k) { delete m[String(k)]; },
+          clear: function() { m = Object.create(null); }
+        };
+      }
+      ['localStorage', 'sessionStorage'].forEach(function(name) {
+        try {
+          var s = window[name];
+          s.setItem('__stdc_t', '1');
+          s.removeItem('__stdc_t');
+        } catch (_) {
+          try { Object.defineProperty(window, name, { value: makeMemStorage(), configurable: true }); } catch (__) {}
+        }
+      });
+      function safeStr(v) {
+        if (v === null) return 'null';
+        if (v === undefined) return 'undefined';
+        if (typeof v === 'string') return v;
+        if (typeof v === 'bigint') return v.toString() + 'n';
+        if (typeof v === 'function') return '[Function: ' + (v.name || 'anonymous') + ']';
+        if (v instanceof Error || (typeof v === 'object' && typeof v.message === 'string' && typeof v.name === 'string' && /Error$/.test(v.name))) {
+          return v.name + ': ' + v.message;
+        }
+        if (typeof v === 'object') {
+          var seen = new WeakSet();
+          try {
+            return JSON.stringify(v, function(k, val) {
+              if (typeof val === 'bigint') return val.toString() + 'n';
+              if (typeof val === 'object' && val !== null) {
+                if (typeof Node !== 'undefined' && val instanceof Node) return '[DOM ' + val.nodeName + ']';
+                if (seen.has(val)) return '[Circular]';
+                seen.add(val);
+              }
+              return val;
+            });
+          } catch (_) { return Object.prototype.toString.call(v); }
+        }
+        return String(v);
+      }
+      var emit = function(lvl, args) {
+        try {
+          parent.postMessage({ __stdc: true, lvl: lvl, msg: args.map(safeStr).join(' ') }, '*');
+        } catch (_) {}
+      };
+      var _l = console.log, _e = console.error, _w = console.warn, _i = console.info;
+      console.log = function() { var a = Array.prototype.slice.call(arguments); emit('log', a); if (_l) _l.apply(console, a); };
+      console.info = function() { var a = Array.prototype.slice.call(arguments); emit('log', a); if (_i) _i.apply(console, a); };
+      console.warn = function() { var a = Array.prototype.slice.call(arguments); emit('warn', a); if (_w) _w.apply(console, a); };
+      console.error = function() { var a = Array.prototype.slice.call(arguments); emit('err', a); if (_e) _e.apply(console, a); };
+      window.alert = function(m) { emit('log', ['[ALERT] ' + safeStr(m)]); };
+      window.confirm = function(m) { emit('warn', ['[CONFIRM auto-OK] ' + safeStr(m)]); return true; };
+      window.prompt = function(m, d) { emit('warn', ['[PROMPT default] ' + safeStr(m)]); return d !== undefined ? String(d) : ''; };
+      window.addEventListener('error', function(e) {
+        emit('err', [(e.message || 'Runtime error') + (e.lineno ? ' (baris ' + e.lineno + ')' : '')]);
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        emit('err', ['Unhandled Promise: ' + safeStr(e.reason)]);
+      });
+      window.__stdcEmit = emit;
+    })();<\/script>`;
+  }
+
+  function injectShimIntoHtml(htmlCode) {
+    const shim = buildSandboxShimScript();
+    // Avoid matching <head> or <html> inside HTML comments or JS strings
+    const strippedTop = htmlCode.replace(/<!--[\s\S]*?-->/g, (m) => ' '.repeat(m.length));
+    const headMatch = /^\s*(?:<!doctype[^>]*>\s*)?(?:<html[^>]*>\s*)?<head[^>]*>/i.exec(strippedTop);
+    if (headMatch) {
+      const pos = headMatch.index + headMatch[0].length;
+      return htmlCode.slice(0, pos) + '\n' + shim + htmlCode.slice(pos);
+    }
+    const htmlMatch = /^\s*(?:<!doctype[^>]*>\s*)?<html[^>]*>/i.exec(strippedTop);
+    if (htmlMatch) {
+      const pos = htmlMatch.index + htmlMatch[0].length;
+      return htmlCode.slice(0, pos) + '\n<head>' + shim + '</head>' + htmlCode.slice(pos);
+    }
+    const dtMatch = /^\s*<!doctype[^>]*>/i.exec(strippedTop);
+    if (dtMatch) {
+      const pos = dtMatch.index + dtMatch[0].length;
+      return htmlCode.slice(0, pos) + '\n' + shim + htmlCode.slice(pos);
+    }
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">${shim}</head><body>${htmlCode}</body></html>`;
+  }
+
   window.executeRunner = () => {
     const out = $('runnerOutput');
     out.innerHTML = '';
     const { title, language, code } = activeRunnerItem;
     $('runnerTitle').textContent = title || 'Sandbox Live Runner';
-    if (!code) { out.innerHTML = '<div class="log-info">Belum ada kode untuk dijalankan.</div>'; return; }
+    if (!code || !code.trim()) {
+      out.innerHTML = '<div class="log-info">Belum ada kode untuk dijalankan.</div>';
+      return;
+    }
     const start = performance.now();
     const logLine = (msg, cls = 'log-info') => {
       const div = document.createElement('div');
@@ -2131,16 +3063,26 @@ function doPost(e) {
       $('runnerTimeBadge').textContent = '0 ms';
       return;
     }
+
     const iframe = document.createElement('iframe');
     iframe.sandbox = 'allow-scripts';
-    const isHtml = language === 'html' || code.includes('<html') || code.includes('<!doctype');
+    const isHtml = language === 'html' ||
+      /^\s*(<!doctype\s+html|<html[\s>]|<head[\s>]|<body[\s>]|<style[\s>]|<script[\s>]|<div[\s>]|<section[\s>]|<main[\s>]|<article[\s>]|<header[\s>]|<footer[\s>]|<nav[\s>]|<h[1-6][\s>]|<p[\s>]|<svg[\s>]|<canvas[\s>]|<table[\s>]|<form[\s>]|<button[\s>]|<ul[\s>]|<ol[\s>])/i.test(code);
     let srcdoc = '';
-    if (isHtml) srcdoc = code;
-    else if (language === 'css') {
-      srcdoc = `<!DOCTYPE html><html><head><style>${code}</style></head><body style="font-family:sans-serif;padding:16px"><h3>Preview CSS</h3><p>Paragraf contoh</p><button>Tombol</button><div class="card box">Kontainer</div></body></html>`;
+    if (isHtml) {
+      srcdoc = injectShimIntoHtml(code);
+      logLine('Mode: HTML/CSS/JS Preview (sandbox aman + konsol aktif)', 'log-ok');
+    } else if (language === 'css') {
+      const safeCss = code.replace(/<\/style/gi, '<\\/style');
+      srcdoc = `<!DOCTYPE html><html><head><meta charset="UTF-8">${buildSandboxShimScript()}<style>${safeCss}</style></head><body style="font-family:sans-serif;padding:16px"><h3>Preview CSS</h3><p>Paragraf contoh</p><button>Tombol</button><div class="card box container">Kontainer (.card / .box / .container)</div></body></html>`;
+      logLine('Mode: CSS Live Preview', 'log-ok');
     } else {
-      const safeCode = JSON.stringify(code).replace(/<\/script/gi, '<\\/script');
-      srcdoc = `<!DOCTYPE html><html><body style="background:#0b1424;color:#edf2f7;font-family:monospace;padding:10px"><script>(function(){const emit=(lvl,args)=>parent.postMessage({__stdc:true,lvl,msg:args.map(a=>typeof a==='object'?JSON.stringify(a):String(a)).join(' ')},'*');const _l=console.log,_e=console.error,_w=console.warn;console.log=(...a)=>{emit('log',a);_l.apply(console,a)};console.error=(...a)=>{emit('err',a);_e.apply(console,a)};console.warn=(...a)=>{emit('warn',a);_w.apply(console,a)};try{const r=eval(${safeCode});if(r!==undefined)emit('log',[r]);else emit('ok',['Eksekusi selesai tanpa error.']);}catch(err){emit('err',['Error: '+err.message]);}})();<\/script></body></html>`;
+      iframe.className = 'js-frame';
+      const stripped = code.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|(["'`])(?:\\.|(?!\1)[\s\S])*\1/g, '');
+      const needsAsyncWrap = /\bawait\b/.test(stripped) && !/\basync\s+(?:function|\(|\w+\s*=>)/.test(stripped);
+      const runnableCode = needsAsyncWrap ? `(async () => {\n${code}\n})()` : code;
+      const safeCode = JSON.stringify(runnableCode).replace(/<\/script/gi, '<\\/script');
+      srcdoc = `<!DOCTYPE html><html><head><meta charset="UTF-8">${buildSandboxShimScript()}</head><body style="background:#0b1424;color:#edf2f7;font-family:monospace;padding:10px;font-size:12px;"><div id="app"></div><script>(function(){try{var r=(0,eval)(${safeCode});if(r&&typeof r.then==='function'){r.then(function(v){if(v!==undefined)window.__stdcEmit('log',[v]);else window.__stdcEmit('ok',['Eksekusi async selesai tanpa error.']);}).catch(function(e){window.__stdcEmit('err',[e]);});}else if(r!==undefined){window.__stdcEmit('log',[r]);}else{window.__stdcEmit('ok',['Eksekusi selesai tanpa error.']);}}catch(err){window.__stdcEmit('err',[err]);}})();<\/script></body></html>`;
     }
     iframe.srcdoc = srcdoc;
     out.appendChild(iframe);
@@ -2152,7 +3094,7 @@ function doPost(e) {
     const div = document.createElement('div');
     const cls = e.data.lvl === 'err' ? 'log-err' : e.data.lvl === 'warn' ? 'log-warn' : e.data.lvl === 'ok' ? 'log-ok' : 'log-info';
     div.className = 'log-line ' + cls;
-    div.textContent = (e.data.lvl === 'err' ? '[ERR] ' : e.data.lvl === 'warn' ? '[WARN] ' : '> ') + e.data.msg;
+    div.textContent = (e.data.lvl === 'err' ? '[ERR] ' : e.data.lvl === 'warn' ? '[WARN] ' : e.data.lvl === 'ok' ? '[OK] ' : '> ') + e.data.msg;
     out.appendChild(div);
   });
 
@@ -2215,7 +3157,7 @@ function doPost(e) {
     reader.readAsText(file);
   };
   window.copyBackendScript = async () => {
-    try { await navigator.clipboard.writeText(BACKEND_CODE_GS); showStatus('Code.gs STDC v1.4.0 disalin.', 'ok'); }
+    try { await navigator.clipboard.writeText(BACKEND_CODE_GS); showStatus('Code.gs STDC v1.5.0 disalin.', 'ok'); }
     catch (_) { $('backendCodeWrap').style.display = 'block'; }
   };
   window.toggleScriptPreview = () => {
@@ -2225,32 +3167,45 @@ function doPost(e) {
 
   // Renderers
   function renderAuthUI() {
-    if (authUser && authUser.sub) {
-      $('userInfo').style.display = 'inline-flex';
-      $('loginGoogleBtn').style.display = oauthAccessToken ? 'none' : 'inline-flex';
-      $('loginGoogleBtn').textContent = oauthAccessToken ? '' : 'Hubungkan Ulang Drive';
-      $('userName').textContent = authUser.email || authUser.name || 'Akun Google';
-      if (authUser.picture) { $('userAvatar').src = authUser.picture; $('userAvatar').style.display = 'block'; }
-      else $('userAvatar').style.display = 'none';
-      $('bannerTitle').textContent = oauthAccessToken
-        ? 'Akun Aktif: ' + (authUser.email || authUser.name) + ' (Drive & Sheets Aktif)'
-        : 'Akun Terakhir: ' + (authUser.email || authUser.name) + ' (Klik Hubungkan Ulang Drive)';
-      $('bannerDesc').textContent = 'Seluruh data & Spreadsheet terisolasi khusus untuk akun Google ini.';
-      $('bannerCreateSheetBtn').style.display = 'inline-flex';
-      $('kpiOwnerScope').textContent = 'Akun: ' + (authUser.email ? authUser.email.split('@')[0] : authUser.sub.slice(0, 8));
-    } else {
-      $('userInfo').style.display = 'none';
-      $('loginGoogleBtn').style.display = 'inline-flex';
-      $('loginGoogleBtn').textContent = 'Masuk dengan Google';
-      $('bannerTitle').textContent = 'Mode Lokal (Belum Login Google)';
-      $('bannerDesc').textContent = 'Login dengan Google untuk memuat otomatis semua data Google Drive & Spreadsheet akun Anda. Beda akun Google, beda data.';
-      $('bannerCreateSheetBtn').style.display = 'none';
-      $('kpiOwnerScope').textContent = 'Ruang: local';
+    const unlocked = isSessionUnlocked();
+    if ($('authGate')) $('authGate').style.display = unlocked ? 'none' : 'flex';
+    if ($('appShell')) $('appShell').style.display = unlocked ? 'block' : 'none';
+
+    if (!unlocked) {
+      if (authUser && authUser.sub) {
+        if ($('gateReturningCard')) $('gateReturningCard').style.display = 'flex';
+        if ($('gateReturningEmail')) $('gateReturningEmail').textContent = authUser.email || authUser.name || 'Akun Google';
+        if ($('gateReturningAvatar')) {
+          if (authUser.picture) { $('gateReturningAvatar').src = authUser.picture; $('gateReturningAvatar').style.display = 'block'; }
+          else $('gateReturningAvatar').style.display = 'none';
+        }
+        if ($('gateLoginBtn')) $('gateLoginBtn').textContent = 'Lanjutkan & Hubungkan Drive + Sheets';
+      } else {
+        if ($('gateReturningCard')) $('gateReturningCard').style.display = 'none';
+        if ($('gateLoginBtn')) $('gateLoginBtn').textContent = 'Masuk dengan Google (Drive & Sheets)';
+      }
+      if ($('gateClientIdInput') && !$('gateClientIdInput').value && googleClientId) {
+        $('gateClientIdInput').value = googleClientId;
+      }
+      updateSyncHubPills();
+      return;
     }
+
+    $('userInfo').style.display = 'inline-flex';
+    $('loginGoogleBtn').style.display = 'none';
+    $('userName').textContent = authUser.email || authUser.name || 'Akun Google';
+    if (authUser.picture) { $('userAvatar').src = authUser.picture; $('userAvatar').style.display = 'block'; }
+    else $('userAvatar').style.display = 'none';
+    $('bannerTitle').textContent = 'Akun Aktif: ' + (authUser.email || authUser.name) + ' (Google, Drive & Sheets Aktif)';
+    $('bannerDesc').textContent = 'Seluruh data & Spreadsheet terisolasi khusus untuk akun Google ini dan tersinkron permanen.';
+    $('bannerCreateSheetBtn').style.display = 'inline-flex';
+    $('kpiOwnerScope').textContent = 'Akun: ' + (authUser.email ? authUser.email.split('@')[0] : authUser.sub.slice(0, 8));
+    updateSyncHubPills();
   }
 
   function renderConfigUI() {
-    $('googleClientIdInput').value = googleClientId;
+    if ($('googleClientIdInput')) $('googleClientIdInput').value = googleClientId;
+    if ($('gateClientIdInput')) $('gateClientIdInput').value = googleClientId;
     $('scriptUrlInput').value = config.scriptUrl || '';
     $('sheetNameInput').value = config.sheetName || 'STDC_Snippets';
     $('autoSyncToggle').checked = config.autoSync !== false;
@@ -2258,7 +3213,7 @@ function doPost(e) {
     const linked = Boolean((config.spreadsheetId && config.spreadsheetUrl) || (config.scriptUrl && config.scriptUrl.startsWith('https://')));
     $('sheetStatusBadge').textContent = linked ? 'Permanen Aktif' : 'Belum Terhubung';
     $('sheetStatusBadge').className = 'badge ' + (linked ? 'badge-synced' : 'badge-pending');
-    $('kpiSheetState').textContent = linked ? 'Permanen · Auto-Sync' : 'Mode Lokal';
+    $('kpiSheetState').textContent = linked ? 'Permanen · Auto-Sync' : 'Perlu Hubungkan Sheet';
     const openUrl = safeHttpsUrl(config.spreadsheetUrl);
     if (openUrl) { $('openSheetLink').href = openUrl; $('openSheetLink').style.display = 'inline-block'; }
     else $('openSheetLink').style.display = 'none';
@@ -2276,6 +3231,7 @@ function doPost(e) {
       $('lastGitHubSyncInfo').textContent = 'Status GitHub: ' + (config.lastGitHubStatus || 'Menunggu konfigurasi') +
         (config.lastGitHubSyncAt ? ' · ' + formatWib(config.lastGitHubSyncAt) : '');
     }
+    updateSyncHubPills();
   }
 
   function renderDriveFiles() {
@@ -2325,14 +3281,29 @@ function doPost(e) {
 
   function render() {
     const q = $('searchInput').value.trim().toLowerCase();
-    const filtered = db.filter((s) => (!langFilter || s.l === langFilter) && (!q || s.t.toLowerCase().includes(q) || s.l.toLowerCase().includes(q)));
-    const syncedCount = db.filter((s) => s.synced).length;
-    const totalBytes = db.reduce((acc, s) => acc + new Blob([s.c || '']).size, 0);
+    const filtered = [];
+    let syncedCount = 0;
+    let totalBytes = 0;
+    for (let i = 0; i < db.length; i++) {
+      const s = db[i];
+      if (s.synced) syncedCount++;
+      if (s.sizeBytes == null) s.sizeBytes = utf8Bytes(s.c);
+      totalBytes += s.sizeBytes;
+      if ((!langFilter || s.l === langFilter) && (!q || s.t.toLowerCase().includes(q) || s.l.toLowerCase().includes(q))) {
+        filtered.push(s);
+      }
+    }
 
     $('kpiTotal').textContent = db.length;
     $('kpiVisible').textContent = filtered.length + ' cocok filter';
     $('kpiSynced').textContent = syncedCount + '/' + db.length;
     $('kpiSize').textContent = formatByteCount(totalBytes);
+
+    const adminTabBtn = $('tabBtnAdmin');
+    const navEl = $('mainTabsNav');
+    const showAdmin = isCurrentUserAdmin();
+    if (adminTabBtn) adminTabBtn.style.display = showAdmin ? 'inline-flex' : 'none';
+    if (navEl && navEl.classList) navEl.classList.toggle('has-admin', showAdmin);
 
     const list = $('snippetList');
     if (!filtered.length) {
@@ -2341,13 +3312,17 @@ function doPost(e) {
     }
     const visible = filtered.slice(0, visibleLimit);
     list.innerHTML = visible.map((s, idx) => {
-      const huge = (s.c || '').length > PRISM_SAFE_LIMIT;
+      const raw = String(s.c || '');
+      const isTruncatable = raw.length > PREVIEW_CHAR_LIMIT;
+      const isExpanded = expandedIds.has(String(s.id));
+      const shown = (isTruncatable && !isExpanded) ? raw.slice(0, PREVIEW_CHAR_LIMIT) + '\n/* ... pratinjau dipotong agar ringan ... */' : raw;
+      const skipPrism = shown.length > PRISM_SAFE_LIMIT;
       return `<article class="snippet-item">
         <div class="snippet-head">
           <div class="snippet-title">${escapeHtml(s.t)}</div>
           <div class="badge-group">
             <span class="badge">${escapeHtml(s.l)}</span>
-            <span class="badge">${formatBytes(s.c)}</span>
+            <span class="badge">${formatByteCount(s.sizeBytes)}</span>
             <span class="badge">v${s.syncVersion || 1}</span>
             <span class="badge ${s.synced ? 'badge-synced' : 'badge-pending'}">${s.synced ? 'Synced' : 'Lokal'}</span>
           </div>
@@ -2359,7 +3334,8 @@ function doPost(e) {
           <button type="button" class="btn-download" data-snip-idx="${idx}" data-snip-act="txt">.txt</button>
           <button type="button" class="btn-danger" data-snip-idx="${idx}" data-snip-act="del">Hapus</button>
         </div>
-        <pre><code class="${huge ? '' : 'language-' + escapeHtml(s.l)}">${escapeHtml(s.c)}</code></pre>
+        <pre><code class="${skipPrism ? '' : 'language-' + escapeHtml(s.l)}">${escapeHtml(shown)}</code></pre>
+        ${isTruncatable ? `<div class="preview-note"><span>${isExpanded ? 'Menampilkan kode penuh (' + raw.length + ' char)' : 'Pratinjau ringan (' + PREVIEW_CHAR_LIMIT + ' / ' + raw.length + ' char)'}</span><button type="button" class="btn-ghost btn-sm" data-snip-idx="${idx}" data-snip-act="toggle">${isExpanded ? 'Ringkas' : 'Lihat Penuh'}</button></div>` : ''}
       </article>`;
     }).join('');
     list.querySelectorAll('button[data-snip-idx]').forEach((btn) => {
@@ -2372,6 +3348,12 @@ function doPost(e) {
         else if (act === 'edit') prepareEdit(s.id);
         else if (act === 'txt') downloadTxt(s.id);
         else if (act === 'del') deleteSnippet(s.id);
+        else if (act === 'toggle') {
+          const key = String(s.id);
+          if (expandedIds.has(key)) expandedIds.delete(key);
+          else expandedIds.add(key);
+          render();
+        }
       });
     });
     if (filtered.length > visibleLimit) {
@@ -2394,31 +3376,29 @@ function doPost(e) {
   // Background Full Auto-Sync (60s interval + visibilitychange + online)
   function startBackgroundAutoSync() {
     clearInterval(autoSyncTimer);
-    autoSyncTimer = setInterval(() => {
-      if (!navigator.onLine || document.hidden || config.autoSync === false) return;
+    const tick = () => {
+      if (!isSessionUnlocked() || !navigator.onLine || document.hidden || config.autoSync === false) return;
       if ((oauthAccessToken && config.spreadsheetId) || config.scriptUrl || (config.githubAutoSync && githubToken)) {
         fullAutoSyncNow({ silent: true });
       }
-    }, 60000);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && navigator.onLine && config.autoSync !== false) {
-        if ((oauthAccessToken && config.spreadsheetId) || config.scriptUrl || (config.githubAutoSync && githubToken)) {
-          fullAutoSyncNow({ silent: true });
-        }
-      }
-    });
+    };
+    autoSyncTimer = setInterval(tick, 60000);
+    document.addEventListener('visibilitychange', tick);
     window.addEventListener('online', () => {
-      if (config.autoSync !== false) {
-        if ((oauthAccessToken && config.spreadsheetId) || config.scriptUrl || (config.githubAutoSync && githubToken)) {
-          fullAutoSyncNow({ silent: true });
-        }
-      }
+      if (isSessionUnlocked() && config.autoSync !== false) tick();
     });
   }
 
   // Boot
   (async function init() {
+    if ($('gateOriginText')) {
+      const origin = (window.location && window.location.origin && window.location.origin !== 'null')
+        ? window.location.origin
+        : 'https://<username>.github.io';
+      $('gateOriginText').textContent = origin;
+    }
     $('backendCodeBlock').textContent = BACKEND_CODE_GS;
+    renderAuthUI();
     try {
       await openIDB();
       await migrateLegacyDataOnce();

@@ -52,31 +52,93 @@ data class ConsoleEntry(
 )
 
 private fun buildSandboxedHtml(code: String, language: SnippetLanguage): String {
+    val shimHook = """
+        <script>
+        (function() {
+          if (window.__stdcAndroidShim) return;
+          window.__stdcAndroidShim = true;
+          function makeMem() {
+            var m = Object.create(null);
+            return {
+              get length() { return Object.keys(m).length; },
+              key: function(i) { return Object.keys(m)[i] || null; },
+              getItem: function(k) { k = String(k); return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
+              setItem: function(k, v) { m[String(k)] = String(v); },
+              removeItem: function(k) { delete m[String(k)]; },
+              clear: function() { m = Object.create(null); }
+            };
+          }
+          ['localStorage', 'sessionStorage'].forEach(function(n) {
+            try { var s = window[n]; s.setItem('__t', '1'); s.removeItem('__t'); }
+            catch (_) { try { Object.defineProperty(window, n, { value: makeMem(), configurable: true }); } catch (__) {} }
+          });
+          function safeStr(v) {
+            if (v === null) return 'null';
+            if (v === undefined) return 'undefined';
+            if (typeof v === 'string') return v;
+            if (v instanceof Error || (typeof v === 'object' && typeof v.message === 'string' && typeof v.name === 'string' && /Error$/.test(v.name))) return v.name + ': ' + v.message;
+            if (typeof v === 'object') {
+              var seen = new WeakSet();
+              try {
+                return JSON.stringify(v, function(k, val) {
+                  if (typeof val === 'object' && val !== null) {
+                    if (seen.has(val)) return '[Circular]';
+                    seen.add(val);
+                  }
+                  return val;
+                });
+              } catch (_) { return Object.prototype.toString.call(v); }
+            }
+            return String(v);
+          }
+          var _log = console.log, _err = console.error, _warn = console.warn;
+          console.log = function() { _log(Array.prototype.slice.call(arguments).map(safeStr).join(' ')); };
+          console.warn = function() { _warn(Array.prototype.slice.call(arguments).map(safeStr).join(' ')); };
+          console.error = function() { _err(Array.prototype.slice.call(arguments).map(safeStr).join(' ')); };
+          window.alert = function(m) { console.log('[ALERT] ' + safeStr(m)); };
+          window.confirm = function(m) { console.warn('[CONFIRM auto-OK] ' + safeStr(m)); return true; };
+          window.prompt = function(m, d) { console.warn('[PROMPT default] ' + safeStr(m)); return d !== undefined ? String(d) : ''; };
+          window.addEventListener('error', function(e) {
+            _err('Error: ' + (e.message || 'Runtime error') + (e.lineno ? ' (baris ' + e.lineno + ')' : ''));
+          });
+          window.addEventListener('unhandledrejection', function(e) {
+            _err('Unhandled Promise: ' + safeStr(e.reason));
+          });
+        })();
+        </script>
+    """.trimIndent()
+
+    val isHtml = language == SnippetLanguage.HTML ||
+        Regex("^\\s*(<!doctype\\s+html|<html[\\s>]|<head[\\s>]|<body[\\s>]|<style[\\s>]|<script[\\s>]|<div[\\s>]|<section[\\s>]|<main[\\s>]|<h[1-6][\\s>]|<p[\\s>]|<svg[\\s>]|<canvas[\\s>]|<table[\\s>]|<form[\\s>])", RegexOption.IGNORE_CASE)
+            .containsMatchIn(code)
+
     return when {
-        language == SnippetLanguage.HTML || code.contains("<html", true) || code.contains("<!doctype", true) -> {
-            val hook = """
-                <script>
-                (function() {
-                  var _log = console.log, _err = console.error, _warn = console.warn;
-                  window.addEventListener('error', function(e) {
-                    _err('Error: ' + (e.message || 'Runtime error'));
-                  });
-                })();
-                </script>
-            """.trimIndent()
+        isHtml -> {
             val headRegex = Regex("<head[^>]*>", RegexOption.IGNORE_CASE)
             val headMatch = headRegex.find(code)
-            if (headMatch != null) {
-                val insertAt = headMatch.range.last + 1
-                code.substring(0, insertAt) + "\n$hook" + code.substring(insertAt)
-            } else {
-                "$hook\n$code"
+            val htmlMatch = Regex("<html[^>]*>", RegexOption.IGNORE_CASE).find(code)
+            val doctypeMatch = Regex("<!doctype[^>]*>", RegexOption.IGNORE_CASE).find(code)
+            when {
+                headMatch != null -> {
+                    val insertAt = headMatch.range.last + 1
+                    code.substring(0, insertAt) + "\n$shimHook" + code.substring(insertAt)
+                }
+                htmlMatch != null -> {
+                    val insertAt = htmlMatch.range.last + 1
+                    code.substring(0, insertAt) + "\n<head>$shimHook</head>" + code.substring(insertAt)
+                }
+                doctypeMatch != null -> {
+                    val insertAt = doctypeMatch.range.last + 1
+                    code.substring(0, insertAt) + "\n$shimHook" + code.substring(insertAt)
+                }
+                else -> "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">$shimHook</head><body>$code</body></html>"
             }
         }
 
         language == SnippetLanguage.CSS -> """
             <!DOCTYPE html>
-            <html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+            <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+            $shimHook
             <style>$code</style></head>
             <body style="font-family:sans-serif;padding:16px;">
               <h3>Preview CSS</h3>
@@ -87,22 +149,36 @@ private fun buildSandboxedHtml(code: String, language: SnippetLanguage): String 
         """.trimIndent()
 
         else -> {
-            val escapedForScript = code.replace("</script", "<\\/script")
+            val stripped = code.replace(Regex("//[^\\n]*|/\\*[\\s\\S]*?\\*/|\"(?:\\\\.|[^\"])*\"|'(?:\\\\.|[^'])*'|`(?:\\\\.|[^`])*`"), "")
+            val needsAsync = Regex("\\bawait\\b").containsMatchIn(stripped) &&
+                !Regex("\\basync\\s+(?:function|\\(|\\w+\\s*=>)").containsMatchIn(stripped)
+            val runnable = if (needsAsync) "(async () => {\n$code\n})()" else code
+            val safeQuoted = org.json.JSONObject.quote(runnable)
+                .replace(Regex("</script", RegexOption.IGNORE_CASE), "<\\\\/script")
             """
             <!DOCTYPE html>
-            <html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+            <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+            $shimHook
             <style>
               body { background:#0B1424; color:#EDF2F7; font-family:monospace; padding:12px; font-size:13px; }
               .badge { color:#34D399; font-size:11px; margin-bottom:8px; }
             </style></head>
             <body>
               <div class="badge">Sandbox JS Aktif</div>
-              <div id="out"></div>
+              <div id="app"></div>
               <script>
                 (function() {
                   try {
-                    const __result = eval(${org.json.JSONObject.quote(escapedForScript)});
-                    if (__result !== undefined) console.log(String(__result));
+                    var __result = (0, eval)($safeQuoted);
+                    if (__result && typeof __result.then === 'function') {
+                      __result.then(function(v) {
+                        if (v !== undefined) console.log(v);
+                      }).catch(function(err) {
+                        console.error(err);
+                      });
+                    } else if (__result !== undefined) {
+                      console.log(__result);
+                    }
                   } catch (err) {
                     console.error(err && err.message ? err.message : String(err));
                   }
