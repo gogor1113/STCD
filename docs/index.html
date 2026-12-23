@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <title>DevVault Pro · Cloud &amp; Auto-Sheets (v1.2.0)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0b1121;
+      --bg-deep: #070c18;
+      --surface: #1a2333;
+      --surface-elevated: #253040;
+      --surface-code: #0b1424;
+      --surface-header: #172236;
+      --border: #2f3f57;
+      --border-strong: #3b4a63;
+      --primary: #60cfff;
+      --primary-dark: #3b8cff;
+      --secondary: #a78bfa;
+      --text: #edf2f7;
+      --text-secondary: #9fb0cc;
+      --text-muted: #7a8aa8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #fb7185;
+      --download: #818cf8;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    html {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: radial-gradient(circle at 18% 12%, #182740 0%, var(--bg) 52%, var(--bg-deep) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 16px 14px 56px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(23, 34, 54, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(8px);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(96, 207, 255, 0.2), rgba(167, 139, 250, 0.2));
+      border: 1px solid rgba(96, 207, 255, 0.45);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.95rem;
+    }
+
+    .brand h1 {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      line-height: 1.2;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-code);
+      border: 1px solid var(--border-strong);
+      padding: 4px 12px 4px 4px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .user-pill img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.85rem;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--primary);
+      filter: brightness(1.08);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-color: transparent;
+      color: #0b1121;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(96, 207, 255, 0.25);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: transparent;
+      color: #0b1121;
+      font-weight: 700;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      border-color: transparent;
+      color: #0b1121;
+      font-weight: 700;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: transparent;
+      color: #0b1121;
+      font-weight: 700;
+    }
+
+    .btn-download {
+      background: var(--download);
+      border-color: transparent;
+      color: #0b1121;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      border-radius: 12px;
+      min-height: 44px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    .tab-btn.active {
+      background: rgba(96, 207, 255, 0.16);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .kpi-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      background: var(--surface-code);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(96, 207, 255, 0.18);
+    }
+
+    textarea.code-editor {
+      min-height: 360px;
+      resize: vertical;
+      line-height: 1.65;
+      tab-size: 2;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input {
+      border-radius: 999px !important;
+      padding: 14px 20px !important;
+      border: 1.5px solid var(--primary) !important;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      min-height: 34px;
+      padding: 4px 14px;
+      font-size: 0.8rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .chip.active {
+      background: rgba(96, 207, 255, 0.18);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Snippet Item */
+    .snippet-item {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .snippet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 16px 10px;
+    }
+
+    .snippet-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-header);
+      color: var(--text-secondary);
+    }
+
+    .badge-synced {
+      border-color: rgba(52, 211, 153, 0.5);
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--success);
+    }
+
+    .badge-pending {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.1);
+      color: var(--warning);
+    }
+
+    .snippet-bar {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--surface-header);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .snippet-bar button {
+      min-height: 34px;
+      padding: 5px 12px;
+      font-size: 0.76rem;
+    }
+
+    pre {
+      margin: 0 !important;
+      padding: 16px !important;
+      max-height: 380px;
+      overflow: auto;
+      background: var(--surface-code) !important;
+      font-family: var(--font-mono) !important;
+      font-size: 0.85rem !important;
+      line-height: 1.6 !important;
+    }
+
+    .output-panel {
+      display: none;
+      background: #0d1b2a;
+      border-top: 2px solid var(--border-strong);
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .output-panel.active {
+      display: block;
+    }
+
+    .output-panel iframe {
+      width: 100%;
+      height: 260px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      margin-top: 8px;
+    }
+
+    .log-line { margin: 4px 0; white-space: pre-wrap; word-break: break-word; }
+    .log-err { color: var(--danger); }
+    .log-warn { color: var(--warning); }
+    .log-ok { color: var(--success); }
+    .log-info { color: var(--primary); }
+
+    /* Status banner / toast */
+    .status-bar {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-code);
+      color: var(--text-secondary);
+      display: none;
+    }
+
+    .status-bar.show {
+      display: block;
+    }
+
+    .status-bar.ok {
+      border-color: rgba(52, 211, 153, 0.5);
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--success);
+    }
+
+    .status-bar.err {
+      border-color: rgba(251, 113, 133, 0.5);
+      background: rgba(251, 113, 133, 0.12);
+      color: var(--danger);
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      margin-bottom: 12px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--success);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-secondary);
+    }
+
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+    }
+
+    .audit-table th, .audit-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .audit-table th {
+      color: var(--text-secondary);
+      background: var(--surface-header);
+      position: sticky;
+      top: 0;
+    }
+
+    .audit-wrap {
+      max-height: 280px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      textarea.code-editor { min-height: 280px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">&lt;/&gt;</div>
+      <div>
+        <h1>DevVault Pro</h1>
+        <small>v1.2.0 · IndexedDB + Google Login + Auto-Sheets</small>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div id="userInfo" style="display:none;" class="user-pill">
+        <img id="userAvatar" alt="Foto profil" />
+        <span id="userName">Akun Google</span>
+        <button class="btn-ghost" style="min-height:28px;padding:2px 10px;font-size:0.74rem;" onclick="signOutGoogle()">Keluar</button>
+      </div>
+      <div id="gisButtonWrap"></div>
+      <input type="file" id="fileInput" hidden accept=".json" onchange="importJsonFile(event)" />
+      <button class="btn-ghost" onclick="document.getElementById('fileInput').click()">Impor JSON</button>
+      <button class="btn-success" onclick="exportJsonFile()">Ekspor JSON</button>
+    </div>
+  </header>
+
+  <div id="statusBar" class="status-bar" role="status" aria-live="polite"></div>
+
+  <nav class="tabs" aria-label="Navigasi Utama">
+    <button class="tab-btn active" data-tab="vault" onclick="switchTab('vault')">Vault</button>
+    <button class="tab-btn" data-tab="editor" onclick="switchTab('editor')">Editor</button>
+    <button class="tab-btn" data-tab="runner" onclick="switchTab('runner')">Runner</button>
+    <button class="tab-btn" data-tab="sheets" onclick="switchTab('sheets')">Google Sheets</button>
+  </nav>
+
+  <!-- TAB: VAULT -->
+  <section id="tab-vault" class="tab-panel active">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Snippet</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-sub" id="kpiVisible">0 ditampilkan</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Sync Google Sheets</div>
+        <div class="kpi-value" id="kpiSynced" style="color:var(--success);">0/0</div>
+        <div class="kpi-sub" id="kpiSheetState">Mode Lokal</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Ukuran</div>
+        <div class="kpi-value" id="kpiSize" style="color:var(--secondary);">0 B</div>
+        <div class="kpi-sub">IndexedDB + Cloud</div>
+      </div>
+    </div>
+
+    <input type="search" id="searchInput" class="search-input" placeholder="Cari judul atau bahasa snippet..." oninput="resetAndRender()" />
+
+    <div class="chips" id="langFilterChips">
+      <button class="chip active" data-lang="" onclick="setLangFilter('')">Semua</button>
+      <button class="chip" data-lang="javascript" onclick="setLangFilter('javascript')">JavaScript</button>
+      <button class="chip" data-lang="html" onclick="setLangFilter('html')">HTML</button>
+      <button class="chip" data-lang="css" onclick="setLangFilter('css')">CSS</button>
+      <button class="chip" data-lang="python" onclick="setLangFilter('python')">Python</button>
+      <button class="chip" data-lang="cpp" onclick="setLangFilter('cpp')">C++ / MQL5</button>
+    </div>
+
+    <div class="row-actions" style="margin-bottom:16px;">
+      <button class="btn-primary" onclick="startNewSnippet()">+ Snippet Baru</button>
+      <button class="btn-ghost" id="quickSyncBtn" onclick="pushAllToSheet()">Sync ke Sheets</button>
+      <button class="btn-ghost" onclick="exportCsvFile()">Ekspor CSV</button>
+    </div>
+
+    <div id="snippetList"></div>
+  </section>
+
+  <!-- TAB: EDITOR -->
+  <section id="tab-editor" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span id="editorHeading">Tambah Snippet Baru</span>
+        <span class="badge" id="editorSizeBadge">0 char · 0 B</span>
+      </div>
+      <input type="hidden" id="editId" value="" />
+      <label class="field-label" for="titleInput">Judul Snippet</label>
+      <input type="text" id="titleInput" maxlength="160" placeholder="Contoh: Auto Fetch Google Sheet API" />
+
+      <label class="field-label" for="langSelect">Bahasa Pemrograman</label>
+      <select id="langSelect">
+        <option value="javascript">JavaScript</option>
+        <option value="html">HTML</option>
+        <option value="css">CSS</option>
+        <option value="python">Python (Referensi)</option>
+        <option value="cpp">C++ / MQL5 (Referensi)</option>
+      </select>
+
+      <label class="field-label" for="codeInput">Kode Sumber</label>
+      <textarea id="codeInput" class="code-editor" placeholder="Tempel kode di sini..." oninput="updateEditorMetrics()"></textarea>
+
+      <div class="row-actions">
+        <button class="btn-primary" id="saveBtn" onclick="saveSnippet()">Simpan Snippet</button>
+        <button class="btn-success" onclick="runEditorDraft()">Uji di Runner</button>
+        <button class="btn-ghost" onclick="resetEditor()">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: RUNNER -->
+  <section id="tab-runner" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span id="runnerTitle">Sandbox Live Runner</span>
+        <div class="row-actions">
+          <span class="badge" id="runnerTimeBadge">0 ms</span>
+          <button class="btn-success" onclick="executeRunner()">Jalankan Ulang</button>
+        </div>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:12px;">
+        HTML, CSS, dan JavaScript dieksekusi di dalam iframe terisolasi (<code>sandbox="allow-scripts"</code>). Python dan C++/MQL5 disimpan sebagai referensi.
+      </p>
+      <div id="runnerOutput" class="output-panel active">
+        <div class="log-info">Pilih snippet di Vault atau tekan "Uji di Runner" dari Editor.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: GOOGLE SHEETS & AUTH CONFIG -->
+  <section id="tab-sheets" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Koneksi Login Google &amp; Database Google Sheets Otomatis</span>
+        <span class="badge" id="sheetStatusBadge">Belum Terhubung</span>
+      </div>
+      <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:14px;">
+        Tempel URL Web App Google Apps Script Anda di bawah ini. Saat tombol <strong>Buat Sheet Otomatis</strong> ditekan, sistem akan otomatis membuat Spreadsheet, header kolom, dan log sinkronisasi. Saat berhasil login Google, data langsung dimuat otomatis.
+      </p>
+
+      <label class="field-label" for="scriptUrlInput">URL Web App Google Apps Script (HTTPS)</label>
+      <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+
+      <label class="field-label" for="sheetNameInput">Nama Tab Spreadsheet</label>
+      <input type="text" id="sheetNameInput" maxlength="64" value="DevVault_Snippets" />
+
+      <label class="field-label" for="googleClientIdInput">Google OAuth Web Client ID (Opsional untuk Login Google GIS)</label>
+      <input type="text" id="googleClientIdInput" placeholder="1234567890-xxxx.apps.googleusercontent.com" />
+
+      <div class="toggle-row">
+        <div>
+          <strong style="font-size:0.88rem;">Auto-Sync Perubahan ke Google Sheets</strong>
+          <div style="font-size:0.78rem;color:var(--text-secondary);">Otomatis push saat tambah, edit, atau hapus snippet.</div>
+        </div>
+        <input type="checkbox" id="autoSyncToggle" checked />
+      </div>
+
+      <div class="row-actions" style="margin-bottom:12px;">
+        <button class="btn-primary" onclick="saveConfig()">Simpan Konfigurasi</button>
+        <button class="btn-success" onclick="initGoogleSheet()">Buat Sheet Otomatis</button>
+        <button class="btn-ghost" onclick="pushAllToSheet()">Push Semua</button>
+        <button class="btn-ghost" onclick="pullFromSheet()">Pull dari Sheet</button>
+        <a id="openSheetLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none;">
+          <button type="button" class="btn-download">Buka Spreadsheet</button>
+        </a>
+      </div>
+
+      <div id="lastSyncInfo" style="font-size:0.78rem;color:var(--text-muted);font-family:var(--font-mono);">
+        Terakhir sinkron: Belum pernah
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Backend Siap Tempel: Google Apps Script (Code.gs)</span>
+        <div class="row-actions">
+          <button class="btn-primary" onclick="copyBackendScript()">Salin Kode Code.gs</button>
+          <button class="btn-ghost" onclick="toggleScriptPreview()">Lihat / Tutup</button>
+        </div>
+      </div>
+      <ol style="font-size:0.82rem;color:var(--text-secondary);padding-left:18px;margin-bottom:12px;">
+        <li>Buka <strong>script.google.com</strong> lalu buat proyek baru dan tempel kode di bawah.</li>
+        <li>Klik <strong>Deploy &gt; New deployment &gt; Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</li>
+        <li>Salin URL <code>/exec</code> ke kolom di atas lalu tekan <strong>Buat Sheet Otomatis</strong>.</li>
+      </ol>
+      <div id="backendCodeWrap" style="display:none;">
+        <pre><code id="backendCodeBlock"></code></pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Riwayat Sinkronisasi &amp; Audit Log</div>
+      <div class="audit-wrap">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Waktu (WIB)</th>
+              <th>Aksi</th>
+              <th>Status</th>
+              <th>Detail</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody">
+            <tr><td colspan="4" style="color:var(--text-muted);">Belum ada aktivitas.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const APP_VERSION = 'v1.2.0';
+  const DB_NAME = 'DevVaultDB_v1';
+  const STORE_NAME = 'snippets';
+  const CONFIG_KEY = 'devvault_config_v12';
+  const AUTH_KEY = 'devvault_auth_v12';
+  const LOG_KEY = 'devvault_logs_v12';
+  const PRISM_SAFE_LIMIT = 200000;
+  const SHEETS_CELL_SAFE_CHARS = 49000;
+  const PAGE_SIZE = 25;
+
+  const BACKEND_CODE_GS = `// DevVault Pro · Full Auto Google Sheets Backend (v1.2.0)
+const DEFAULT_SHEET_NAME = 'DevVault_Snippets';
+const LOG_SHEET_NAME = 'Sync_Logs';
+const SPREADSHEET_TITLE = 'DevVault Pro Database';
+const HEADERS = ['id','user_id','title','language','code','size_bytes','sync_version','updated_at','created_at'];
+const LOG_HEADERS = ['timestamp','user_id','action','status','detail'];
+const ALLOWED_LANGUAGES = ['javascript','python','cpp','html','css'];
+
+function jsonResponse(payload) {
+  return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function getOrCreateSpreadsheet(preferredId) {
+  const props = PropertiesService.getScriptProperties();
+  const storedId = preferredId || props.getProperty('SPREADSHEET_ID') || '';
+  if (storedId) {
+    try {
+      const ss = SpreadsheetApp.openById(storedId);
+      props.setProperty('SPREADSHEET_ID', ss.getId());
+      return ss;
+    } catch (_) {}
+  }
+  const created = SpreadsheetApp.create(SPREADSHEET_TITLE);
+  props.setProperty('SPREADSHEET_ID', created.getId());
+  return created;
+}
+
+function ensureSheet(ss, name, headers) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    const first = ss.getSheets()[0];
+    if (name === DEFAULT_SHEET_NAME && first && first.getLastRow() === 0 && first.getName() === 'Sheet1') {
+      first.setName(name);
+      sheet = first;
+    } else {
+      sheet = ss.insertSheet(name);
+    }
+  }
+  if (sheet.getLastRow() === 0) {
+    const r = sheet.getRange(1, 1, 1, headers.length);
+    r.setValues([headers]).setBackground('#0B1121').setFontColor('#60CFFF').setFontWeight('bold');
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, sheet.getMaxRows(), headers.length).setNumberFormat('@');
+  }
+  return sheet;
+}
+
+function safeCell(v) {
+  const s = String(v == null ? '' : v);
+  return /^[=+\\-@\\t\\r]/.test(s) ? "'" + s : s;
+}
+
+function restoreCell(v) {
+  const s = String(v == null ? '' : v);
+  return (s.length > 1 && s[0] === "'" && /^[=+\\-@\\t\\r]/.test(s[1])) ? s.slice(1) : s;
+}
+
+function doGet() {
+  return jsonResponse({ ok: true, service: 'DevVault Pro Sheets Backend', version: '${APP_VERSION}' });
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const action = String(body.action || '');
+    const userId = String(body.userId || '').trim();
+    if (!userId) return jsonResponse({ ok: false, error: 'userId wajib diisi' });
+
+    const ss = getOrCreateSpreadsheet(String(body.spreadsheetId || ''));
+    const sheetName = String(body.sheetName || DEFAULT_SHEET_NAME).trim().slice(0, 64);
+    const sheet = ensureSheet(ss, sheetName, HEADERS);
+    const logSheet = ensureSheet(ss, LOG_SHEET_NAME, LOG_HEADERS);
+
+    if (action === 'init_sheet') {
+      logSheet.appendRow([new Date().toISOString(), userId, 'SHEET_INIT', 'SUCCESS', 'Sheet siap']);
+      return jsonResponse({ ok: true, spreadsheetId: ss.getId(), spreadsheetUrl: ss.getUrl(), sheetName: sheet.getName(), rowCount: Math.max(0, sheet.getLastRow() - 1) });
+    }
+    if (action === 'list') {
+      const vals = sheet.getDataRange().getValues();
+      const snippets = [];
+      for (let i = 1; i < vals.length; i++) {
+        if (String(vals[i][1]) === userId && vals[i][0]) {
+          snippets.push({
+            id: String(vals[i][0]),
+            userId,
+            title: restoreCell(vals[i][2]),
+            language: ALLOWED_LANGUAGES.includes(String(vals[i][3])) ? String(vals[i][3]) : 'javascript',
+            code: restoreCell(vals[i][4]),
+            sizeBytes: Number(vals[i][5]) || 0,
+            syncVersion: Math.max(1, Number(vals[i][6]) || 1),
+            updatedAt: String(vals[i][7] || '')
+          });
+        }
+      }
+      return jsonResponse({ ok: true, spreadsheetId: ss.getId(), spreadsheetUrl: ss.getUrl(), sheetName: sheet.getName(), snippets, rowCount: snippets.length });
+    }
+    if (action === 'upsert') {
+      const it = body.snippet || {};
+      const vals = sheet.getDataRange().getValues();
+      let rowIdx = -1;
+      for (let i = 1; i < vals.length; i++) {
+        if (String(vals[i][0]) === String(it.id) && String(vals[i][1]) === userId) { rowIdx = i + 1; break; }
+      }
+      const now = new Date().toISOString();
+      const row = [String(it.id), userId, safeCell(it.title), ALLOWED_LANGUAGES.includes(it.language) ? it.language : 'javascript', safeCell(String(it.code || '').slice(0, 49000)), Number(it.sizeBytes) || 0, Number(it.syncVersion) || 1, it.updatedAt || now, rowIdx > 0 ? vals[rowIdx - 1][8] : (it.createdAt || now)];
+      if (rowIdx > 0) sheet.getRange(rowIdx, 1, 1, HEADERS.length).setValues([row]); else sheet.appendRow(row);
+      logSheet.appendRow([now, userId, 'SHEET_SYNC_PUSH', 'SUCCESS', 'Upsert ' + it.id]);
+      return jsonResponse({ ok: true, spreadsheetId: ss.getId(), spreadsheetUrl: ss.getUrl(), sheetName: sheet.getName() });
+    }
+    if (action === 'delete') {
+      const vals = sheet.getDataRange().getValues();
+      for (let i = vals.length - 1; i >= 1; i--) {
+        if (String(vals[i][0]) === String(body.snippetId) && String(vals[i][1]) === userId) sheet.deleteRow(i + 1);
+      }
+      return jsonResponse({ ok: true });
+    }
+    if (action === 'bulk_sync') {
+      const items = Array.isArray(body.snippets) ? body.snippets : [];
+      const vals = sheet.getDataRange().getValues();
+      const kept = [], map = {};
+      for (let i = 1; i < vals.length; i++) {
+        if (String(vals[i][1]) === userId && vals[i][0]) map[String(vals[i][0])] = vals[i];
+        else if (vals[i][0]) kept.push(vals[i]);
+      }
+      const now = new Date().toISOString();
+      items.forEach(it => {
+        if (!it || !it.id) return;
+        const prev = map[String(it.id)];
+        map[String(it.id)] = [String(it.id), userId, safeCell(it.title), ALLOWED_LANGUAGES.includes(it.language) ? it.language : 'javascript', safeCell(String(it.code || '').slice(0, 49000)), Number(it.sizeBytes) || 0, Number(it.syncVersion) || 1, it.updatedAt || now, prev ? prev[8] : (it.createdAt || now)];
+      });
+      const out = kept.concat(Object.values(map));
+      if (sheet.getLastRow() > 1) sheet.getRange(2, 1, sheet.getLastRow() - 1, HEADERS.length).clearContent();
+      if (out.length > 0) sheet.getRange(2, 1, out.length, HEADERS.length).setValues(out);
+      logSheet.appendRow([now, userId, 'SHEET_SYNC_PUSH', 'SUCCESS', 'Bulk sync ' + items.length + ' item']);
+      return jsonResponse({ ok: true, spreadsheetId: ss.getId(), spreadsheetUrl: ss.getUrl(), sheetName: sheet.getName(), rowCount: Object.keys(map).length });
+    }
+    return jsonResponse({ ok: false, error: 'Action tidak dikenal' });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err.message });
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+
+  const $ = (id) => document.getElementById(id);
+
+  let db = [];
+  let idbInstance = null;
+  let visibleLimit = PAGE_SIZE;
+  let langFilter = '';
+  let activeRunnerItem = { title: '', language: 'javascript', code: '' };
+  let config = loadJsonStorage(CONFIG_KEY, {
+    scriptUrl: '',
+    sheetName: 'DevVault_Snippets',
+    spreadsheetId: '',
+    spreadsheetUrl: '',
+    googleClientId: '',
+    autoSync: true,
+    lastSyncAt: 0,
+  });
+  let authUser = loadJsonStorage(AUTH_KEY, null);
+  let auditLogs = loadJsonStorage(LOG_KEY, []);
+
+  function loadJsonStorage(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function saveJsonStorage(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+  }
+
+  function getActiveUserId() {
+    if (authUser && authUser.sub) return String(authUser.sub);
+    let anon = localStorage.getItem('devvault_device_id');
+    if (!anon) {
+      anon = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem('devvault_device_id', anon);
+    }
+    return anon;
+  }
+
+  function showStatus(msg, type = '') {
+    const el = $('statusBar');
+    el.textContent = msg;
+    el.className = 'status-bar show' + (type ? ' ' + type : '');
+    clearTimeout(showStatus._t);
+    showStatus._t = setTimeout(() => el.classList.remove('show'), 4500);
+  }
+
+  function addAudit(action, status, detail) {
+    auditLogs.unshift({
+      ts: Date.now(),
+      action,
+      status,
+      detail: String(detail || '').slice(0, 200),
+    });
+    auditLogs = auditLogs.slice(0, 50);
+    saveJsonStorage(LOG_KEY, auditLogs);
+    renderAuditLogs();
+  }
+
+  function formatWib(epoch) {
+    if (!epoch) return 'Belum pernah';
+    return new Intl.DateTimeFormat('id-ID', {
+      dateStyle: 'medium',
+      timeStyle: 'medium',
+      timeZone: 'Asia/Jakarta',
+    }).format(new Date(epoch)) + ' WIB';
+  }
+
+  function formatByteCount(bytes) {
+    const n = Number(bytes) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function formatBytes(str) {
+    return formatByteCount(new Blob([str || '']).size);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[m]));
+  }
+
+  // IndexedDB
+  function openIDB() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('IndexedDB tidak tersedia'));
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const inst = e.target.result;
+        if (!inst.objectStoreNames.contains(STORE_NAME)) {
+          inst.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = (e) => { idbInstance = e.target.result; resolve(idbInstance); };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbLoadAll() {
+    const inst = idbInstance || await openIDB();
+    return new Promise((resolve, reject) => {
+      const req = inst.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => {
+        const rows = Array.isArray(req.result) ? req.result : [];
+        rows.sort((a, b) => Number(b.order || 0) - Number(a.order || 0));
+        resolve(rows);
+      };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbPut(item) {
+    const inst = idbInstance || await openIDB();
+    return new Promise((resolve, reject) => {
+      const req = inst.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).put(item);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbDelete(id) {
+    const inst = idbInstance || await openIDB();
+    return new Promise((resolve, reject) => {
+      const req = inst.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).delete(String(id));
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbReplaceAll(items) {
+    const inst = idbInstance || await openIDB();
+    return new Promise((resolve, reject) => {
+      const tx = inst.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      store.clear();
+      items.forEach((it) => store.put(it));
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  // Google Sign-In via Google Identity Services (no hardcoded client secret)
+  function decodeJwtPayload(token) {
+    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(decodeURIComponent(escape(atob(base64))));
+  }
+
+  function initGoogleIdentity() {
+    const wrap = $('gisButtonWrap');
+    wrap.innerHTML = '';
+    if (authUser && authUser.sub) {
+      $('userInfo').style.display = 'inline-flex';
+      $('userName').textContent = authUser.name || authUser.email || 'Akun Google';
+      if (authUser.picture) {
+        $('userAvatar').src = authUser.picture;
+        $('userAvatar').style.display = 'block';
+      } else {
+        $('userAvatar').style.display = 'none';
+      }
+      return;
+    }
+    $('userInfo').style.display = 'none';
+    if (!config.googleClientId || !window.google || !google.accounts || !google.accounts.id) return;
+    google.accounts.id.initialize({
+      client_id: config.googleClientId.trim(),
+      callback: (resp) => {
+        try {
+          const payload = decodeJwtPayload(resp.credential);
+          authUser = {
+            sub: payload.sub,
+            name: payload.name || '',
+            email: payload.email || '',
+            picture: payload.picture || '',
+            idToken: resp.credential,
+          };
+          saveJsonStorage(AUTH_KEY, authUser);
+          initGoogleIdentity();
+          addAudit('LOGIN_SUCCESS', 'SUCCESS', 'Login Google berhasil: ' + (authUser.name || authUser.sub));
+          showStatus('Berhasil masuk sebagai ' + (authUser.name || 'Akun Google') + '. Memuat data...', 'ok');
+          if (config.scriptUrl) pullFromSheet();
+        } catch (err) {
+          showStatus('Gagal memproses token Google: ' + err.message, 'err');
+        }
+      },
+      auto_select: true,
+    });
+    google.accounts.id.renderButton(wrap, { theme: 'filled_black', size: 'medium', shape: 'pill', text: 'signin_with' });
+  }
+
+  window.signOutGoogle = () => {
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.disableAutoSelect();
+    }
+    authUser = null;
+    localStorage.removeItem(AUTH_KEY);
+    initGoogleIdentity();
+    showStatus('Anda telah keluar dari akun Google.');
+  };
+
+  // Sheets Backend API
+  async function callSheetsApi(action, extra = {}) {
+    if (!config.scriptUrl || !config.scriptUrl.startsWith('https://')) {
+      throw new Error('Masukkan URL Web App Google Apps Script (https://) di tab Google Sheets.');
+    }
+    const payload = {
+      action,
+      userId: getActiveUserId(),
+      idToken: authUser?.idToken || '',
+      spreadsheetId: config.spreadsheetId || '',
+      sheetName: config.sheetName || 'DevVault_Snippets',
+      ...extra,
+    };
+    const res = await fetch(config.scriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Hindari CORS preflight di Apps Script
+      body: JSON.stringify(payload),
+    });
+    const text = await res.text();
+    let json;
+    try { json = JSON.parse(text); } catch (_) {
+      throw new Error('Respons bukan JSON. Pastikan akses Web App disetel ke "Anyone".');
+    }
+    if (!json.ok) throw new Error(json.error || 'Permintaan ke Google Sheets gagal.');
+    if (json.spreadsheetId) config.spreadsheetId = json.spreadsheetId;
+    if (json.spreadsheetUrl) config.spreadsheetUrl = json.spreadsheetUrl;
+    if (json.sheetName) config.sheetName = json.sheetName;
+    config.lastSyncAt = Date.now();
+    saveJsonStorage(CONFIG_KEY, config);
+    renderConfigUI();
+    return json;
+  }
+
+  window.saveConfig = () => {
+    const url = $('scriptUrlInput').value.trim();
+    if (url && !url.startsWith('https://')) {
+      return showStatus('URL Web App wajib menggunakan HTTPS.', 'err');
+    }
+    config.scriptUrl = url;
+    config.sheetName = $('sheetNameInput').value.trim() || 'DevVault_Snippets';
+    config.googleClientId = $('googleClientIdInput').value.trim();
+    config.autoSync = $('autoSyncToggle').checked;
+    saveJsonStorage(CONFIG_KEY, config);
+    renderConfigUI();
+    initGoogleIdentity();
+    showStatus('Konfigurasi Google Sheets & OAuth tersimpan.', 'ok');
+  };
+
+  window.initGoogleSheet = async () => {
+    window.saveConfig();
+    if (!config.scriptUrl) return;
+    try {
+      showStatus('Menyiapkan Spreadsheet & header otomatis...');
+      const resp = await callSheetsApi('init_sheet');
+      addAudit('SHEET_INIT', 'SUCCESS', 'Spreadsheet siap (' + (resp.rowCount || 0) + ' baris)');
+      showStatus('Spreadsheet otomatis siap digunakan!', 'ok');
+    } catch (err) {
+      addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message);
+      showStatus(err.message, 'err');
+    }
+  };
+
+  window.pushAllToSheet = async () => {
+    if (!config.scriptUrl) {
+      switchTab('sheets');
+      return showStatus('Hubungkan URL Web App Google Apps Script terlebih dahulu.', 'err');
+    }
+    try {
+      showStatus('Mengirim ' + db.length + ' snippet ke Google Sheets...');
+      const formatted = db.map((s) => ({
+        id: s.id,
+        title: s.t,
+        language: s.l,
+        code: String(s.c || '').slice(0, SHEETS_CELL_SAFE_CHARS),
+        sizeBytes: new Blob([s.c || '']).size,
+        syncVersion: s.syncVersion || 1,
+        updatedAt: new Date(s.order || Date.now()).toISOString(),
+        createdAt: new Date(s.order || Date.now()).toISOString(),
+      }));
+      const resp = await callSheetsApi('bulk_sync', { snippets: formatted });
+      db.forEach((s) => { s.synced = true; });
+      await idbReplaceAll(db);
+      render();
+      addAudit('SHEET_SYNC_PUSH', 'SUCCESS', 'Push ' + formatted.length + ' snippet (total: ' + (resp.rowCount || 0) + ')');
+      showStatus('Sinkronisasi selesai (' + (resp.rowCount || 0) + ' baris di Sheets).', 'ok');
+    } catch (err) {
+      addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message);
+      showStatus(err.message, 'err');
+    }
+  };
+
+  window.pullFromSheet = async () => {
+    if (!config.scriptUrl) {
+      return showStatus('Hubungkan URL Web App Google Apps Script terlebih dahulu.', 'err');
+    }
+    try {
+      showStatus('Memuat data dari Google Sheets...');
+      const resp = await callSheetsApi('list');
+      const remote = Array.isArray(resp.snippets) ? resp.snippets : [];
+      const map = new Map(db.map((it) => [String(it.id), it]));
+      let updated = 0;
+      remote.forEach((r) => {
+        const local = map.get(String(r.id));
+        const rVer = Number(r.syncVersion) || 1;
+        if (!local || rVer >= (local.syncVersion || 1)) {
+          map.set(String(r.id), {
+            id: String(r.id),
+            order: r.updatedAt ? Date.parse(r.updatedAt) || Date.now() : Date.now(),
+            t: r.title,
+            l: r.language || 'javascript',
+            c: r.code,
+            syncVersion: rVer,
+            synced: true,
+          });
+          updated++;
+        }
+      });
+      db = Array.from(map.values()).sort((a, b) => Number(b.order || 0) - Number(a.order || 0));
+      await idbReplaceAll(db);
+      render();
+      addAudit('SHEET_SYNC_PULL', 'SUCCESS', 'Dimuat ' + remote.length + ' baris (' + updated + ' diperbarui)');
+      showStatus('Data Google Sheets dimuat (' + updated + ' diperbarui).', 'ok');
+    } catch (err) {
+      addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message);
+      showStatus(err.message, 'err');
+    }
+  };
+
+  // CRUD & Navigation
+  window.switchTab = (name) => {
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + name));
+  };
+
+  window.setLangFilter = (lang) => {
+    langFilter = lang;
+    visibleLimit = PAGE_SIZE;
+    document.querySelectorAll('#langFilterChips .chip').forEach((c) => c.classList.toggle('active', c.dataset.lang === lang));
+    render();
+  };
+
+  window.resetAndRender = () => {
+    visibleLimit = PAGE_SIZE;
+    render();
+  };
+
+  window.startNewSnippet = () => {
+    resetEditor();
+    switchTab('editor');
+  };
+
+  window.updateEditorMetrics = () => {
+    const code = $('codeInput').value;
+    $('editorSizeBadge').textContent = code.length + ' char · ' + formatBytes(code);
+  };
+
+  window.resetEditor = () => {
+    $('editId').value = '';
+    $('titleInput').value = '';
+    $('langSelect').value = 'javascript';
+    $('codeInput').value = '';
+    $('editorHeading').textContent = 'Tambah Snippet Baru';
+    $('saveBtn').textContent = 'Simpan Snippet';
+    updateEditorMetrics();
+  };
+
+  window.saveSnippet = async () => {
+    const id = $('editId').value.trim();
+    const t = $('titleInput').value.trim();
+    const l = $('langSelect').value;
+    const c = $('codeInput').value;
+    if (!t || !c.trim()) return showStatus('Judul dan kode tidak boleh kosong.', 'err');
+
+    let item;
+    if (id) {
+      const idx = db.findIndex((x) => String(x.id) === id);
+      if (idx > -1) {
+        item = { ...db[idx], t, l, c, order: Date.now(), syncVersion: (db[idx].syncVersion || 1) + 1, synced: false };
+        db.splice(idx, 1);
+        db.unshift(item);
+      }
+      addAudit('SNIPPET_UPDATED', 'SUCCESS', 'Diperbarui: ' + t);
+    } else {
+      const now = Date.now();
+      item = { id: 'snip_' + now + '_' + Math.random().toString(36).slice(2, 8), order: now, t, l, c, syncVersion: 1, synced: false };
+      db.unshift(item);
+      addAudit('SNIPPET_CREATED', 'SUCCESS', 'Disimpan: ' + t);
+    }
+
+    await idbPut(item);
+    resetEditor();
+    switchTab('vault');
+    render();
+    showStatus('Snippet tersimpan di IndexedDB.', 'ok');
+
+    if (config.scriptUrl && config.autoSync) {
+      try {
+        await callSheetsApi('upsert', {
+          snippet: {
+            id: item.id, title: item.t, language: item.l,
+            code: item.c.slice(0, SHEETS_CELL_SAFE_CHARS),
+            sizeBytes: new Blob([item.c]).size,
+            syncVersion: item.syncVersion,
+            updatedAt: new Date(item.order).toISOString(),
+            createdAt: new Date(item.order).toISOString(),
+          },
+        });
+        item.synced = true;
+        await idbPut(item);
+        render();
+        showStatus('Auto-sync ke Google Sheets berhasil!', 'ok');
+      } catch (err) {
+        addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message);
+        showStatus('Tersimpan lokal, gagal sync Sheets: ' + err.message, 'err');
+      }
+    }
+  };
+
+  window.prepareEdit = (id) => {
+    const item = db.find((x) => String(x.id) === String(id));
+    if (!item) return;
+    $('editId').value = item.id;
+    $('titleInput').value = item.t;
+    $('langSelect').value = item.l;
+    $('codeInput').value = item.c;
+    $('editorHeading').textContent = 'Edit Snippet (v' + (item.syncVersion || 1) + ')';
+    $('saveBtn').textContent = 'Perbarui Snippet';
+    updateEditorMetrics();
+    switchTab('editor');
+  };
+
+  window.deleteSnippet = async (id) => {
+    const item = db.find((x) => String(x.id) === String(id));
+    if (!item || !confirm('Hapus snippet "' + item.t + '"?')) return;
+    db = db.filter((x) => String(x.id) !== String(id));
+    await idbDelete(id);
+    render();
+    addAudit('SNIPPET_DELETED', 'WARNING', 'Dihapus: ' + item.t);
+    showStatus('Snippet dihapus.', 'ok');
+    if (config.scriptUrl && config.autoSync) {
+      callSheetsApi('delete', { snippetId: id }).catch((err) => addAudit('SHEET_SYNC_ERROR', 'ERROR', err.message));
+    }
+  };
+
+  window.copySnippet = async (id) => {
+    const item = db.find((x) => String(x.id) === String(id));
+    if (!item) return;
+    try {
+      await navigator.clipboard.writeText(item.c);
+      showStatus('Kode "' + item.t + '" disalin ke clipboard.', 'ok');
+    } catch (_) {
+      prompt('Salin manual (Ctrl+C):', item.c);
+    }
+  };
+
+  window.downloadTxt = (id) => {
+    const item = db.find((x) => String(x.id) === String(id));
+    if (!item) return;
+    const name = (item.t.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'snippet') + '.txt';
+    triggerDownload(item.c, name, 'text/plain;charset=utf-8');
+  };
+
+  // Sandboxed Runner (no allow-same-origin to prevent XSS escape)
+  window.runSnippet = (id) => {
+    const item = db.find((x) => String(x.id) === String(id));
+    if (!item) return;
+    activeRunnerItem = { title: item.t, language: item.l, code: item.c };
+    switchTab('runner');
+    executeRunner();
+  };
+
+  window.runEditorDraft = () => {
+    const c = $('codeInput').value;
+    if (!c.trim()) return showStatus('Tempel kode terlebih dahulu.', 'err');
+    activeRunnerItem = { title: $('titleInput').value.trim() || 'Draft Editor', language: $('langSelect').value, code: c };
+    switchTab('runner');
+    executeRunner();
+  };
+
+  window.executeRunner = () => {
+    const out = $('runnerOutput');
+    out.innerHTML = '';
+    const { title, language, code } = activeRunnerItem;
+    $('runnerTitle').textContent = title || 'Sandbox Live Runner';
+    if (!code) {
+      out.innerHTML = '<div class="log-info">Belum ada kode untuk dijalankan.</div>';
+      return;
+    }
+
+    const start = performance.now();
+    const logLine = (msg, cls = 'log-info') => {
+      const div = document.createElement('div');
+      div.className = 'log-line ' + cls;
+      div.textContent = msg;
+      out.appendChild(div);
+    };
+
+    if (language === 'python' || language === 'cpp') {
+      logLine(language.toUpperCase() + ' tidak dijalankan langsung di browser.', 'log-info');
+      logLine('Kode tetap disimpan & disinkronkan sebagai referensi.', 'log-ok');
+      $('runnerTimeBadge').textContent = '0 ms';
+      return;
+    }
+
+    const iframe = document.createElement('iframe');
+    iframe.sandbox = 'allow-scripts';
+    const isHtml = language === 'html' || code.includes('<html') || code.includes('<!doctype');
+    let srcdoc = '';
+    if (isHtml) {
+      srcdoc = code;
+    } else if (language === 'css') {
+      srcdoc = `<!DOCTYPE html><html><head><style>${code}</style></head><body style="font-family:sans-serif;padding:16px"><h3>Preview CSS</h3><p>Paragraf contoh</p><button>Tombol</button><div class="card box">Kontainer</div></body></html>`;
+    } else {
+      const safeCode = JSON.stringify(code).replace(/<\/script/gi, '<\\/script');
+      srcdoc = `<!DOCTYPE html><html><body style="background:#0b1424;color:#edf2f7;font-family:monospace;padding:10px"><script>
+        (function(){
+          const emit=(lvl,args)=>parent.postMessage({__dv:true,lvl,msg:args.map(a=>typeof a==='object'?JSON.stringify(a):String(a)).join(' ')},'*');
+          const _l=console.log,_e=console.error,_w=console.warn;
+          console.log=(...a)=>{emit('log',a);_l.apply(console,a)};
+          console.error=(...a)=>{emit('err',a);_e.apply(console,a)};
+          console.warn=(...a)=>{emit('warn',a);_w.apply(console,a)};
+          try{const r=eval(${safeCode});if(r!==undefined)emit('log',[r]);else emit('ok',['Eksekusi selesai tanpa error.']);}
+          catch(err){emit('err',['Error: '+err.message]);}
+        })();
+      <\/script></body></html>`;
+    }
+    iframe.srcdoc = srcdoc;
+    out.appendChild(iframe);
+    $('runnerTimeBadge').textContent = Math.max(1, Math.round(performance.now() - start)) + ' ms';
+  };
+
+  window.addEventListener('message', (e) => {
+    if (!e.data || !e.data.__dv) return;
+    const out = $('runnerOutput');
+    const div = document.createElement('div');
+    const cls = e.data.lvl === 'err' ? 'log-err' : e.data.lvl === 'warn' ? 'log-warn' : e.data.lvl === 'ok' ? 'log-ok' : 'log-info';
+    div.className = 'log-line ' + cls;
+    div.textContent = (e.data.lvl === 'err' ? '[ERR] ' : e.data.lvl === 'warn' ? '[WARN] ' : '> ') + e.data.msg;
+    out.appendChild(div);
+  });
+
+  // Import / Export JSON & CSV
+  function triggerDownload(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  window.exportJsonFile = () => {
+    if (db.length === 0) return showStatus('Belum ada data untuk diekspor.', 'err');
+    const dateStr = new Date().toISOString().slice(0, 10);
+    triggerDownload(JSON.stringify(db, null, 2), `DevVault_${dateStr}.json`, 'application/json');
+    addAudit('EXPORT_JSON', 'SUCCESS', 'Ekspor ' + db.length + ' snippet');
+  };
+
+  window.exportCsvFile = () => {
+    if (db.length === 0) return showStatus('Belum ada data untuk diekspor.', 'err');
+    const cell = (v) => {
+      const s = String(v == null ? '' : v);
+      const safe = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    };
+    const lines = ['id,title,language,code,size_bytes,sync_version'];
+    db.forEach((s) => {
+      lines.push([cell(s.id), cell(s.t), cell(s.l), cell(String(s.c || '').slice(0, SHEETS_CELL_SAFE_CHARS)), new Blob([s.c || '']).size, s.syncVersion || 1].join(','));
+    });
+    const dateStr = new Date().toISOString().slice(0, 10);
+    triggerDownload(lines.join('\n'), `DevVault_Sheets_${dateStr}.csv`, 'text/csv;charset=utf-8');
+    addAudit('EXPORT_CSV', 'SUCCESS', 'Ekspor ' + db.length + ' baris CSV');
+  };
+
+  window.importJsonFile = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (!Array.isArray(parsed)) throw new Error('Format harus berupa array JSON');
+        const normalized = parsed.map((it, i) => ({
+          id: String(it.id || `imp_${Date.now()}_${i}`),
+          order: Number(it.order || Date.now() - i),
+          t: String(it.t || it.title || '').trim(),
+          l: String(it.l || it.language || 'javascript').toLowerCase(),
+          c: String(it.c || it.code || ''),
+          syncVersion: Number(it.syncVersion || 1),
+          synced: false,
+        })).filter((it) => it.t && it.c);
+        const merged = new Map(db.map((x) => [String(x.id), x]));
+        normalized.forEach((x) => merged.set(String(x.id), x));
+        db = Array.from(merged.values()).sort((a, b) => Number(b.order || 0) - Number(a.order || 0));
+        await idbReplaceAll(db);
+        render();
+        addAudit('IMPORT_JSON', 'SUCCESS', 'Impor ' + normalized.length + ' snippet');
+        showStatus('Impor berhasil (' + normalized.length + ' snippet).', 'ok');
+      } catch (err) {
+        showStatus('File JSON tidak valid: ' + err.message, 'err');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  };
+
+  window.copyBackendScript = async () => {
+    try {
+      await navigator.clipboard.writeText(BACKEND_CODE_GS);
+      showStatus('Kode backend Code.gs disalin ke clipboard.', 'ok');
+    } catch (_) {
+      $('backendCodeWrap').style.display = 'block';
+      showStatus('Silakan salin manual dari kotak kode di bawah.');
+    }
+  };
+
+  window.toggleScriptPreview = () => {
+    const el = $('backendCodeWrap');
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  };
+
+  // Renderers
+  function renderConfigUI() {
+    $('scriptUrlInput').value = config.scriptUrl || '';
+    $('sheetNameInput').value = config.sheetName || 'DevVault_Snippets';
+    $('googleClientIdInput').value = config.googleClientId || '';
+    $('autoSyncToggle').checked = config.autoSync !== false;
+    $('lastSyncInfo').textContent = 'Terakhir sinkron: ' + formatWib(config.lastSyncAt);
+    const connected = Boolean(config.scriptUrl && config.scriptUrl.startsWith('https://'));
+    $('sheetStatusBadge').textContent = connected ? 'Terhubung HTTPS' : 'Belum Terhubung';
+    $('sheetStatusBadge').className = 'badge ' + (connected ? 'badge-synced' : 'badge-pending');
+    $('kpiSheetState').textContent = connected ? 'Auto-Sync Aktif' : 'Mode Lokal';
+    if (config.spreadsheetUrl && config.spreadsheetUrl.startsWith('https://')) {
+      $('openSheetLink').href = config.spreadsheetUrl;
+      $('openSheetLink').style.display = 'inline-block';
+    } else {
+      $('openSheetLink').style.display = 'none';
+    }
+  }
+
+  function renderAuditLogs() {
+    const tbody = $('auditBody');
+    if (!auditLogs.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">Belum ada aktivitas.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = auditLogs.slice(0, 25).map((log) => {
+      const cls = log.status === 'ERROR' ? 'log-err' : log.status === 'WARNING' ? 'log-warn' : 'log-ok';
+      return `<tr><td>${escapeHtml(formatWib(log.ts))}</td><td>${escapeHtml(log.action)}</td><td class="${cls}">${escapeHtml(log.status)}</td><td>${escapeHtml(log.detail)}</td></tr>`;
+    }).join('');
+  }
+
+  function render() {
+    const q = $('searchInput').value.trim().toLowerCase();
+    const filtered = db.filter((s) => {
+      const matchLang = !langFilter || s.l === langFilter;
+      const matchQ = !q || s.t.toLowerCase().includes(q) || s.l.toLowerCase().includes(q);
+      return matchLang && matchQ;
+    });
+    const syncedCount = db.filter((s) => s.synced).length;
+    const totalBytes = db.reduce((acc, s) => acc + new Blob([s.c || '']).size, 0);
+
+    $('kpiTotal').textContent = db.length;
+    $('kpiVisible').textContent = filtered.length + ' cocok filter';
+    $('kpiSynced').textContent = syncedCount + '/' + db.length;
+    $('kpiSize').textContent = formatByteCount(totalBytes);
+
+    const list = $('snippetList');
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="empty-state"><h3>Belum ada snippet yang ditampilkan</h3><p style="margin:8px 0 14px;">Buat snippet baru di tab Editor atau impor file JSON cadangan Anda.</p><button class="btn-primary" onclick="startNewSnippet()">+ Buat Snippet Pertama</button></div>`;
+      return;
+    }
+
+    const slice = filtered.slice(0, visibleLimit);
+    list.innerHTML = slice.map((s) => {
+      const huge = (s.c || '').length > PRISM_SAFE_LIMIT;
+      const badgeCls = s.synced ? 'badge badge-synced' : 'badge badge-pending';
+      const badgeTxt = s.synced ? 'Synced' : 'Lokal';
+      return `<article class="snippet-item">
+        <div class="snippet-head">
+          <div class="snippet-title">${escapeHtml(s.t)}</div>
+          <div class="badge-group">
+            <span class="badge">${escapeHtml(s.l)}</span>
+            <span class="badge">${formatBytes(s.c)}</span>
+            <span class="badge">v${s.syncVersion || 1}</span>
+            <span class="${badgeCls}">${badgeTxt}</span>
+          </div>
+        </div>
+        <div class="snippet-bar">
+          <button class="btn-success" onclick="runSnippet('${escapeHtml(s.id)}')">Jalankan</button>
+          <button onclick="copySnippet('${escapeHtml(s.id)}')">Salin</button>
+          <button class="btn-warning" onclick="prepareEdit('${escapeHtml(s.id)}')">Edit</button>
+          <button class="btn-download" onclick="downloadTxt('${escapeHtml(s.id)}')">.txt</button>
+          <button class="btn-danger" onclick="deleteSnippet('${escapeHtml(s.id)}')">Hapus</button>
+        </div>
+        <pre><code class="${huge ? '' : 'language-' + escapeHtml(s.l)}">${escapeHtml(s.c)}</code></pre>
+      </article>`;
+    }).join('');
+
+    if (filtered.length > visibleLimit) {
+      const btn = document.createElement('button');
+      btn.className = 'btn-ghost';
+      btn.style.width = '100%';
+      btn.textContent = `Muat Lebih Banyak (${filtered.length - visibleLimit} tersisa)`;
+      btn.onclick = () => { visibleLimit += PAGE_SIZE; render(); };
+      list.appendChild(btn);
+    }
+
+    if (window.Prism) {
+      list.querySelectorAll('pre code[class*="language-"]').forEach((node) => {
+        if (node.textContent.length <= PRISM_SAFE_LIMIT) {
+          try { Prism.highlightElement(node); } catch (_) {}
+        }
+      });
+    }
+  }
+
+  // Boot
+  (async function init() {
+    $('backendCodeBlock').textContent = BACKEND_CODE_GS;
+    renderConfigUI();
+    renderAuditLogs();
+    try {
+      await openIDB();
+      let rows = await idbLoadAll();
+      if (rows.length === 0) {
+        const legacyRaw = localStorage.getItem('v_db');
+        if (legacyRaw) {
+          const legacy = JSON.parse(legacyRaw);
+          if (Array.isArray(legacy) && legacy.length > 0) {
+            rows = legacy.map((it, i) => ({
+              id: String(it.id || `mig_${Date.now()}_${i}`),
+              order: Number(it.order || Date.now() - i),
+              t: String(it.t || ''),
+              l: String(it.l || 'javascript'),
+              c: String(it.c || ''),
+              syncVersion: 1,
+              synced: false,
+            })).filter((it) => it.t && it.c);
+            await idbReplaceAll(rows);
+            localStorage.removeItem('v_db');
+          }
+        }
+      }
+      db = rows;
+    } catch (_) {
+      db = loadJsonStorage('v_db', []);
+    }
+    render();
+    updateEditorMetrics();
+    window.addEventListener('load', () => initGoogleIdentity());
+  })();
+})();
+</script>
+</body>
+</html>
